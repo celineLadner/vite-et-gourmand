@@ -18,7 +18,7 @@ Projet réalisé dans le cadre de l'ECF du titre professionnel **Développeur We
 
 - `main` : branche principale, uniquement du code testé et stable.
 - `develop` : branche d'intégration.
-- `feature/*` : une branche par fonctionnalité, créée depuis `develop` puis fusionnée dans `develop` après test.
+- `feature/*` : une branche par fonctionnalité, créée depuis `develop` puis fusionnée dans `develop` par **Pull Request** une fois les tests au vert.
 
 ## Installation en local (Docker)
 
@@ -85,6 +85,15 @@ Ces comptes sont créés par `database/02_seed.sql` pour la démonstration uniqu
 2. Copier `.env.example` en `.env` et renseigner `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`.
 3. Exécuter `composer install`, puis faire pointer la racine du serveur web sur le dossier `public/`.
 
+## Tests
+
+```bash
+docker compose exec web composer lint   # vérification de la syntaxe PHP
+docker compose exec web composer test   # tests unitaires et d'intégration (PHPUnit)
+```
+
+Les tests sont aussi lancés automatiquement par GitHub Actions à chaque push et à chaque Pull Request. La stratégie complète est décrite dans [docs/tests.md](docs/tests.md).
+
 ## Structure du projet
 
 ```
@@ -92,6 +101,9 @@ Ces comptes sont créés par `database/02_seed.sql` pour la démonstration uniqu
 ├── src/               # Code PHP interne (non accessible depuis le navigateur)
 ├── database/          # Scripts SQL : 01_schema (création) et 02_seed (données)
 ├── docs/              # Documentation technique
+├── tests/             # Tests automatisés PHPUnit (Unit, Integration)
+├── tools/             # Scripts utilitaires (lint...)
+├── .github/           # Intégration continue et modèle de Pull Request
 ├── stats-service/     # Service Node.js de statistiques (MongoDB)
 ├── docker/            # Configuration PHP et Apache des conteneurs
 ├── Dockerfile         # Image de l'application web
