@@ -26,20 +26,36 @@ final class Env
             return;
         }
 
-        foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        foreach (self::parse((string) file_get_contents($file)) as $name => $value) {
+            if (getenv($name) === false) {
+                putenv("$name=$value");
+            }
+        }
+    }
+
+    /**
+     * Analyse le contenu d'un fichier .env (lignes NOM=valeur).
+     * Ignore les lignes vides et les commentaires, retire les guillemets.
+     *
+     * @return array<string, string>
+     */
+    public static function parse(string $contents): array
+    {
+        $variables = [];
+        foreach (preg_split('/\R/', $contents) as $line) {
             $line = trim($line);
             if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
                 continue;
             }
             [$name, $value] = array_map('trim', explode('=', $line, 2));
-            // Retire les guillemets éventuels : NAME="valeur"
             if (strlen($value) >= 2 && ($value[0] === '"' || $value[0] === "'") && $value[-1] === $value[0]) {
                 $value = substr($value, 1, -1);
             }
-            if ($name !== '' && getenv($name) === false) {
-                putenv("$name=$value");
+            if (preg_match('/^[A-Z_][A-Z0-9_]*$/i', $name) === 1) {
+                $variables[$name] = $value;
             }
         }
+        return $variables;
     }
 
     public static function get(string $name, ?string $default = null): ?string
