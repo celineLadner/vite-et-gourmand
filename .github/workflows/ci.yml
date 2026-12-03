@@ -1,0 +1,71 @@
+# Intégration continue : à chaque push et à chaque Pull Request vers develop ou main,
+# GitHub vérifie la syntaxe PHP, lance les tests et construit les images Docker.
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  tests:
+    name: Lint et tests PHP
+    runs-on: ubuntu-latest
+
+    # Base MariaDB jetable pour les tests d'intégration
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: vite_gourmand_test
+          MARIADB_USER: ci
+          MARIADB_PASSWORD: ci_password
+          MARIADB_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: vite_gourmand
+      DB_TEST_NAME: vite_gourmand_test
+      DB_USER: ci
+      DB_PASSWORD: ci_password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql
+          coverage: none
+
+      - name: Installer les dépendances Composer
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Vérifier la syntaxe PHP
+        run: composer lint
+
+      - name: Lancer les tests
+        run: composer test -- --testdox
+
+  docker:
+    name: Construction des images Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Préparer le fichier d'environnement
+        run: cp .env.example .env
+
+      - name: Valider docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Construire les images
+        run: docker compose build
