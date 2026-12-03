@@ -68,12 +68,30 @@ docker compose down -v            # arrêter ET supprimer les données (réiniti
 
 > Après une modification des scripts SQL de `database/`, il faut `docker compose down -v` puis `docker compose up -d` pour que MariaDB les rejoue.
 
+### Comptes de démonstration
+
+| Rôle | Identifiant | Mot de passe |
+|---|---|---|
+| Administrateur | `jose@vite-gourmand.test` | `Admin!Gourmand33` |
+| Employée | `julie@vite-gourmand.test` | `Employe!Gourmand33` |
+| Utilisateur | `marie.dupont@exemple.test` | `Client!Gourmand33` |
+| Utilisateur | `thomas.martin@exemple.test` | `Client!Gourmand33` |
+
+Ces comptes sont créés par `database/02_seed.sql` pour la démonstration uniquement.
+
+### Installation sans Docker (XAMPP / WAMP)
+
+1. Créer une base `vite_gourmand` en `utf8mb4_unicode_ci`, puis exécuter dans l'ordre `database/01_schema.sql` et `database/02_seed.sql`.
+2. Copier `.env.example` en `.env` et renseigner `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`.
+3. Exécuter `composer install`, puis faire pointer la racine du serveur web sur le dossier `public/`.
+
 ## Structure du projet
 
 ```
 ├── public/            # Racine web (seul dossier exposé par Apache)
 ├── src/               # Code PHP interne (non accessible depuis le navigateur)
-├── database/          # Scripts SQL : création des tables et données
+├── database/          # Scripts SQL : 01_schema (création) et 02_seed (données)
+├── docs/              # Documentation technique
 ├── stats-service/     # Service Node.js de statistiques (MongoDB)
 ├── docker/            # Configuration PHP et Apache des conteneurs
 ├── Dockerfile         # Image de l'application web
