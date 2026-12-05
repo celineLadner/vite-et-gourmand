@@ -51,5 +51,18 @@ docker compose up -d --build
 | E3 | http://localhost:8025 | Interface Mailpit accessible |
 | E4 | `docker compose exec web composer test` | Tous les tests au vert |
 
+### Interface générale (navigateur, mobile et ordinateur)
+
+| # | Vérification | Résultat attendu |
+|---|---|---|
+| I1 | Ouvrir http://localhost:8080 | Accueil : présentation, équipe, 3 avis validés |
+| I2 | Pied de page | Horaires du lundi au dimanche (dimanche : « Fermé »), liens Mentions légales et CGV |
+| I3 | Cliquer sur « Mentions légales » puis « CGV » | Pages affichées sans rechargement, titre d'onglet mis à jour |
+| I4 | Saisir une adresse inexistante (`#/abc`) | Page « introuvable » avec lien de retour |
+| I5 | Largeur mobile (outils de développement, 390 px) | Menu repliable « Menu », pas de défilement horizontal |
+| I6 | Ouvrir le menu mobile puis touche Échap | Menu refermé, focus sur le bouton |
+| I7 | Touche Tab au chargement | Premier élément : « Aller au contenu » |
+| I8 | Console du navigateur (F12) | Aucune erreur, y compris de politique de sécurité (CSP) |
+
 <!-- Les parcours fonctionnels (visiteur, utilisateur, employé, administrateur)
      sont ajoutés au fil des fonctionnalités. -->
