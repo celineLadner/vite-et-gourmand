@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vite &amp; Gourmand | Traiteur à Bordeaux</title>
+  <meta name="description" content="Vite & Gourmand, traiteur à Bordeaux depuis 25 ans : menus de saison pour Noël, Pâques et tous vos événements, commandés en ligne et livrés chez vous.">
+  <meta name="theme-color" content="#354c3b">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/dm-sans-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <script type="module" src="/assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <p class="announcement">Le goût des belles occasions, depuis 25 ans à Bordeaux</p>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="#/" aria-label="Vite &amp; Gourmand, retour à l'accueil">
+        <span class="brand-mark" aria-hidden="true">V<span>&amp;</span>G</span>
+        <span class="brand-name" aria-hidden="true"><strong>Vite &amp; Gourmand</strong><small>TRAITEUR · BORDEAUX</small></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+        <span class="nav-toggle-icon" aria-hidden="true"></span>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
+
+      <nav id="main-nav" class="main-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="#/" data-route="/">Accueil</a></li>
+          <li><a href="#/menus" data-route="/menus">Nos menus</a></li>
+          <li><a href="#/contact" data-route="/contact">Contact</a></li>
+          <li><a class="nav-account" href="#/connexion" data-route="/connexion">Connexion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript>
+      <p class="container">Ce site nécessite JavaScript pour afficher les menus et passer commande. Vous pouvez aussi nous appeler au 05 56 00 00 00.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand brand-light" href="#/" aria-label="Vite &amp; Gourmand, retour à l'accueil">
+            <span class="brand-mark" aria-hidden="true">V<span>&amp;</span>G</span>
+            <span class="brand-name" aria-hidden="true"><strong>Vite &amp; Gourmand</strong><small>TRAITEUR · BORDEAUX</small></span>
+          </a>
+          <p>De beaux produits, beaucoup de cœur et le plaisir de vous régaler depuis 25 ans.</p>
+        </div>
+
+        <section class="footer-hours" aria-labelledby="footer-hours-title">
+          <h2 id="footer-hours-title">Nos horaires</h2>
+          <dl id="opening-hours">
+            <div><dt>Horaires</dt><dd>Chargement…</dd></div>
+          </dl>
+        </section>
+
+        <section class="footer-contact" aria-labelledby="footer-contact-title">
+          <h2 id="footer-contact-title">Nous contacter</h2>
+          <ul>
+            <li>12 quai des Chartrons, 33000 Bordeaux</li>
+            <li><a href="tel:+33556000000">05 56 00 00 00</a></li>
+            <li><a href="mailto:contact@vite-gourmand.test">contact@vite-gourmand.test</a></li>
+            <li><a href="#/contact">Formulaire de contact</a></li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© <span id="year">2026</span> Vite &amp; Gourmand</p>
+        <ul>
+          <li><a href="#/mentions-legales">Mentions légales</a></li>
+          <li><a href="#/cgv">Conditions générales de vente</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
