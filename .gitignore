@@ -16,3 +16,4 @@ composer.phar
 Thumbs.db
 .vscode/
 .idea/
+.phpunit.cache/

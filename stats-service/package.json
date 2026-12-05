@@ -1,0 +1,16 @@
+{
+  "name": "vite-gourmand-stats",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Service interne de statistiques MongoDB pour Vite & Gourmand",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "mongodb": "^6.17.0"
+  }
+}
