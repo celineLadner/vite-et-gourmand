@@ -1,0 +1,96 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Mail;
+
+/**
+ * Modèles des courriels envoyés par le site.
+ * Toutes les données variables sont échappées dans la version HTML.
+ */
+final class MailTemplates
+{
+    public function __construct(private readonly string $appUrl)
+    {
+    }
+
+    /**
+     * @param array{email: string, firstName: string, lastName: string} $user
+     */
+    public function welcome(array $user): Message
+    {
+        $menusUrl = $this->url('/menus');
+
+        return $this->message(
+            $user,
+            'Bienvenue chez Vite & Gourmand',
+            [
+                sprintf('Bonjour %s,', $user['firstName']),
+                'Votre compte Vite & Gourmand est créé. Merci de votre confiance !',
+                'Vous pouvez dès à présent commander nos menus, suivre vos commandes et donner votre avis après chaque prestation.',
+            ],
+            ['label' => 'Découvrir nos menus', 'url' => $menusUrl],
+            ['À très bientôt,', 'Julie et José, Vite & Gourmand'],
+        );
+    }
+
+    /**
+     * @param array{email: string, firstName: string, lastName: string} $user
+     */
+    public function passwordReset(array $user, string $token, int $validityMinutes): Message
+    {
+        return $this->message(
+            $user,
+            'Réinitialisation de votre mot de passe',
+            [
+                sprintf('Bonjour %s,', $user['firstName']),
+                'Vous avez demandé à réinitialiser le mot de passe de votre compte Vite & Gourmand.',
+                sprintf('Ce lien est valable %d minutes et ne peut servir qu\'une seule fois.', $validityMinutes),
+            ],
+            ['label' => 'Choisir un nouveau mot de passe', 'url' => $this->url('/reinitialiser-mot-de-passe/' . $token)],
+            ['Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message : votre mot de passe actuel reste valable.'],
+        );
+    }
+
+    private function url(string $path): string
+    {
+        return rtrim($this->appUrl, '/') . '/#' . $path;
+    }
+
+    /**
+     * @param array{email: string, firstName: string, lastName: string} $user
+     * @param list<string> $paragraphs
+     * @param array{label: string, url: string} $button
+     * @param list<string> $footer
+     */
+    private function message(array $user, string $subject, array $paragraphs, array $button, array $footer): Message
+    {
+        $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        $htmlParagraphs = implode('', array_map(
+            static fn (string $paragraph): string => '<p style="margin:0 0 16px">' . $e($paragraph) . '</p>',
+            $paragraphs
+        ));
+        $htmlFooter = implode('<br>', array_map($e, $footer));
+
+        $html = <<<HTML
+            <!doctype html>
+            <html lang="fr">
+            <body style="margin:0;padding:24px;background:#f7f4ed;font-family:Arial,sans-serif;color:#25372e;line-height:1.5">
+              <div style="max-width:560px;margin:0 auto;padding:32px;background:#ffffff;border-radius:12px">
+                <p style="margin:0 0 24px;font-size:20px;font-weight:bold;color:#354c3b">Vite &amp; Gourmand</p>
+                {$htmlParagraphs}
+                <p style="margin:24px 0">
+                  <a href="{$e($button['url'])}" style="display:inline-block;padding:12px 20px;background:#354c3b;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold">{$e($button['label'])}</a>
+                </p>
+                <p style="margin:0 0 16px;font-size:14px;color:#5c645c">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>{$e($button['url'])}</p>
+                <p style="margin:24px 0 0">{$htmlFooter}</p>
+              </div>
+            </body>
+            </html>
+            HTML;
+
+        $text = implode("\n\n", [...$paragraphs, $button['label'] . ' : ' . $button['url'], implode("\n", $footer)]);
+
+        return new Message($user['email'], $user['firstName'] . ' ' . $user['lastName'], $subject, $html, $text);
+    }
+}
