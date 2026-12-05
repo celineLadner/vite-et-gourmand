@@ -1,0 +1,295 @@
+/* =============================================================================
+   Styles propres à chaque page
+   ============================================================================= */
+
+/* ---- Accueil : bandeau principal ---- */
+.hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: min(78vh, 680px);
+  padding-block: var(--space-6);
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(25, 38, 30, .15) 0%, rgba(25, 38, 30, .78) 70%),
+    url("https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1600&q=75") center / cover;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  color: #fff;
+}
+
+.hero h1 em {
+  color: #f2c3a5;
+}
+
+.hero p {
+  max-width: 52ch;
+  font-size: 1.15rem;
+}
+
+.hero .eyebrow {
+  color: #f2c3a5;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.hero .button-outline {
+  color: #fff;
+  border-color: #fff;
+}
+
+.hero .button-outline:hover {
+  color: var(--color-green-dark);
+  background: #fff;
+}
+
+/* ---- Accueil : engagements ---- */
+.commitments {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4) 0;
+  list-style: none;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.commitments li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.commitments li::before {
+  content: "✳";
+  color: var(--color-accent);
+}
+
+@media (min-width: 760px) {
+  .commitments { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---- Accueil : présentation ---- */
+.about {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.about-visual {
+  position: relative;
+}
+
+.about-visual img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-large);
+}
+
+.about-badge {
+  position: absolute;
+  right: var(--space-3);
+  bottom: calc(-1 * var(--space-4));
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  margin: 0;
+  padding: var(--space-3);
+  text-align: center;
+  line-height: 1.1;
+  color: #fff;
+  background: var(--color-accent-button);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+
+.about-badge strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+}
+
+.about-badge span {
+  font-size: .75rem;
+}
+
+.signature {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--color-accent-text);
+}
+
+@media (min-width: 900px) {
+  .about { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---- Accueil : professionnalisme de l'équipe ---- */
+.team-section {
+  background: var(--color-green-pale);
+}
+
+.key-figures {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+}
+
+.key-figures div {
+  padding: var(--space-3);
+  text-align: center;
+  background: var(--color-paper);
+  border-radius: var(--radius-large);
+}
+
+.key-figures dt {
+  font-size: .9rem;
+  color: var(--color-muted);
+}
+
+.key-figures dd {
+  order: -1;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--color-green-dark);
+}
+
+.key-figures div {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 760px) {
+  .key-figures { grid-template-columns: repeat(4, 1fr); }
+}
+
+.feature-card h3::before {
+  content: attr(data-icon);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 1.2rem;
+  color: var(--color-accent-text);
+  background: var(--color-accent-pale);
+  border-radius: 50%;
+}
+
+/* ---- Accueil : étapes ---- */
+.steps-list {
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-number {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--color-accent-text);
+}
+
+/* ---- Accueil : avis ---- */
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.review-card blockquote {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.review-card figcaption {
+  font-size: .9rem;
+  color: var(--color-muted);
+}
+
+.review-card figcaption strong {
+  display: block;
+  color: var(--color-ink);
+}
+
+/* ---- Accueil : appel à l'action ---- */
+.cta-banner {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-5);
+  color: #fff;
+  background: var(--color-green);
+  border-radius: var(--radius-large);
+}
+
+.cta-banner h2 {
+  color: #fff;
+}
+
+.cta-banner .eyebrow {
+  color: #f2c3a5;
+}
+
+.cta-banner .button {
+  justify-self: start;
+  color: var(--color-green-dark);
+  background: #fff;
+  border-color: #fff;
+}
+
+@media (min-width: 760px) {
+  .cta-banner { grid-template-columns: 1fr auto; }
+}
+
+/* ---- Pages de contenu (mentions, CGV) ---- */
+.page-hero {
+  padding-block: var(--space-6) var(--space-5);
+  background: var(--color-green-pale);
+}
+
+.page-hero p {
+  max-width: 60ch;
+  font-size: 1.1rem;
+}
+
+.prose {
+  max-width: 75ch;
+  padding-block: var(--space-5);
+}
+
+.prose h2 {
+  margin-top: var(--space-5);
+  font-size: 1.5rem;
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-accent-pale);
+  border-left: 4px solid var(--color-accent-button);
+  border-radius: var(--radius);
+}
+
+/* ---- Page introuvable ---- */
+.not-found {
+  padding-block: var(--space-6);
+  text-align: center;
+}
