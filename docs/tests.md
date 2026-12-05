@@ -81,5 +81,28 @@ docker compose up -d --build
 | C11 | Retour au catalogue | Les filtres saisis sont conservés |
 | C12 | Adresse `#/menu/inexistant` | Message « Ce menu n'existe pas » |
 
+### Authentification
+
+Les courriels envoyés sont consultables dans Mailpit : http://localhost:8025.
+
+| N° | Action | Résultat attendu |
+|---|---|---|
+| A1 | Ouvrir `#/mon-espace` sans être connecté | Redirection vers la connexion, message « Connectez-vous pour continuer » |
+| A2 | Connexion avec un mauvais mot de passe | « Adresse e-mail ou mot de passe incorrect. », le champ mot de passe est vidé |
+| A3 | Connexion de Marie (`marie.dupont@exemple.test`) | Retour sur « Mon espace », prénom affiché dans le menu, bouton « Déconnexion » |
+| A4 | Recharger la page (F5) | Toujours connecté |
+| A5 | Ouvrir `#/connexion` en étant connecté | Redirection vers « Mon espace » |
+| A6 | Bouton « Déconnexion » | Retour à l'accueil, lien « Connexion » dans le menu |
+| A7 | Connexion de Paul (`paul@vite-gourmand.test`, compte désactivé) | Même message qu'un mauvais mot de passe |
+| A8 | 6 connexions ratées de suite pour le même e-mail | « Trop de tentatives… Réessayez dans 15 minutes. » |
+| A9 | Inscription : envoyer le formulaire vide | Un message sous chaque champ, focus sur le premier champ en erreur |
+| A10 | Inscription : saisir le mot de passe caractère par caractère | Les 5 règles se cochent au fur et à mesure |
+| A11 | Inscription avec l'e-mail de Marie | « Un compte existe déjà avec cette adresse e-mail… » |
+| A12 | Inscription complète avec un nouvel e-mail | Connecté directement, courriel « Bienvenue chez Vite & Gourmand » dans Mailpit |
+| A13 | « Mot de passe oublié ? » avec un e-mail inconnu puis avec un e-mail inscrit | Même message dans les deux cas ; un seul courriel reçu, pour le compte inscrit |
+| A14 | Ouvrir le lien du courriel et choisir un nouveau mot de passe | Redirection vers la connexion ; connexion possible avec le nouveau mot de passe |
+| A15 | Rouvrir le même lien | « Ce lien de réinitialisation n'est plus valide… » |
+| A16 | Bouton « Afficher » d'un champ mot de passe | Le mot de passe devient lisible, le bouton indique « Masquer » |
+
 <!-- Les parcours fonctionnels (visiteur, utilisateur, employé, administrateur)
      sont ajoutés au fil des fonctionnalités. -->

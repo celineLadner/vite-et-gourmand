@@ -33,6 +33,33 @@ Ce document recense les règles métier implémentées et la façon dont les poi
 - **Les conditions sont mises en évidence** dans un encadré coloré, placé juste au-dessus du bouton de commande, avec le délai minimum en gras. Le client ne peut pas commander sans passer devant.
 - Bouton « Commander ce menu » : un visiteur non connecté sera invité à se connecter ou à créer un compte avant d'accéder à la commande.
 
+## Comptes et authentification
+
+### Inscription
+
+- Champs obligatoires : nom, prénom, téléphone portable (GSM), adresse e-mail, adresse postale (adresse, code postal, ville) et mot de passe.
+- Le code postal et la ville sont demandés séparément : ils serviront au calcul des frais de livraison (gratuite à Bordeaux).
+- Mot de passe : **10 caractères minimum**, avec au moins une majuscule, une minuscule, un chiffre et un caractère spécial. Les règles sont affichées et cochées en direct pendant la saisie, puis revérifiées par le serveur.
+- L'adresse e-mail sert d'identifiant : elle est unique et enregistrée en minuscules.
+- Un compte créé depuis le site a **toujours le rôle « utilisateur »** : un employé ne peut être créé que par l'administrateur, et aucun compte administrateur ne peut être créé depuis l'application.
+- Après l'inscription, un courriel de bienvenue est envoyé et l'utilisateur est connecté directement.
+
+### Connexion
+
+- Connexion par adresse e-mail et mot de passe, commune aux trois rôles (utilisateur, employé, administrateur).
+- Un compte désactivé ne peut plus se connecter, et une session déjà ouverte perd immédiatement ses droits.
+- Le même message est affiché pour un e-mail inconnu, un mauvais mot de passe ou un compte désactivé : on ne peut pas deviner quels comptes existent.
+- Après **5 échecs en 15 minutes** pour un même e-mail (ou 20 depuis une même adresse IP), la connexion est bloquée pendant 15 minutes.
+- Déconnexion automatique après **2 heures d'inactivité**.
+- Après connexion, l'utilisateur revient sur la page qu'il voulait consulter (ex. la commande d'un menu).
+
+### Mot de passe oublié
+
+- Le lien de réinitialisation est envoyé par e-mail. Il est valable **60 minutes** et ne sert qu'**une seule fois**.
+- La réponse affichée est identique que l'adresse corresponde à un compte ou non.
+- Au plus 3 demandes par heure et par compte, pour éviter d'inonder une boîte mail.
+- Le nouveau mot de passe respecte les mêmes règles qu'à l'inscription. Une fois changé, tous les liens encore ouverts pour ce compte sont invalidés.
+
 ## Prix d'une commande
 
 - Prix par personne = prix du menu ÷ nombre minimum de personnes.
