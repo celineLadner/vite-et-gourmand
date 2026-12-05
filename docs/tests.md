@@ -64,5 +64,22 @@ docker compose up -d --build
 | I7 | Touche Tab au chargement | Premier élément : « Aller au contenu » |
 | I8 | Console du navigateur (F12) | Aucune erreur, y compris de politique de sécurité (CSP) |
 
+### Catalogue des menus
+
+| # | Vérification | Résultat attendu |
+|---|---|---|
+| C1 | Menu « Nos menus » | 7 menus : titre, description, minimum de personnes, prix, bouton « Voir le détail » |
+| C2 | Maximum = 170 | 2 menus, sans rechargement de page |
+| C3 | Minimum = 160 et maximum = 170 | 1 menu (Le Bord de Garonne) |
+| C4 | Minimum = 300 et maximum = 170 | Message d'erreur sous les champs de prix |
+| C5 | Thème « Noël » | Le Réveillon bordelais |
+| C6 | Régime « Végétarien » | Le Jardin de saison, La Douceur de Pâques |
+| C7 | Convives = 7 | 5 menus (Fête en famille et Brunch exclus) |
+| C8 | Bouton « Réinitialiser les filtres » | 7 menus |
+| C9 | « Voir le détail » d'un menu | Galerie, plats par catégorie avec allergènes, conditions encadrées, bouton « Commander » |
+| C10 | Clic sur une miniature de la galerie | L'image principale change |
+| C11 | Retour au catalogue | Les filtres saisis sont conservés |
+| C12 | Adresse `#/menu/inexistant` | Message « Ce menu n'existe pas » |
+
 <!-- Les parcours fonctionnels (visiteur, utilisateur, employé, administrateur)
      sont ajoutés au fil des fonctionnalités. -->
