@@ -10,6 +10,7 @@ Projet réalisé dans le cadre de l'ECF du titre professionnel **Développeur We
 |---|---|
 | Front-end | HTML5, CSS3, JavaScript (modules ES, sans framework) |
 | Back-end | PHP 8.3 + PDO |
+| Courriels | PHPMailer (SMTP) ; Mailpit en développement |
 | Base relationnelle | MariaDB 11 |
 | Base NoSQL | MongoDB 7 (statistiques) |
 | Environnement | Docker / Docker Compose |
@@ -79,10 +80,12 @@ docker compose down -v            # arrêter ET supprimer les données (réiniti
 
 Ces comptes sont créés par `database/02_seed.sql` pour la démonstration uniquement.
 
+Tous les courriels envoyés par le site en développement (bienvenue, mot de passe oublié…) arrivent dans **Mailpit** : http://localhost:8025. Aucun courriel ne part réellement.
+
 ### Installation sans Docker (XAMPP / WAMP)
 
 1. Créer une base `vite_gourmand` en `utf8mb4_unicode_ci`, puis exécuter dans l'ordre `database/01_schema.sql` et `database/02_seed.sql`.
-2. Copier `.env.example` en `.env` et renseigner `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`.
+2. Copier `.env.example` en `.env` et renseigner `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`, ainsi que les paramètres SMTP (`MAIL_HOST`, `MAIL_PORT`…).
 3. Exécuter `composer install`, puis faire pointer la racine du serveur web sur le dossier `public/`.
 
 ## Tests
