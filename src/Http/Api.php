@@ -25,6 +25,8 @@ final class Api
 
         try {
             $handlers[$method]();
+        } catch (ValidationException $exception) {
+            Response::error($exception->getMessage(), 422, ['errors' => $exception->errors]);
         } catch (Throwable $exception) {
             // Le détail est journalisé côté serveur uniquement
             error_log(sprintf('[API] %s: %s in %s:%d', $exception::class, $exception->getMessage(), $exception->getFile(), $exception->getLine()));
