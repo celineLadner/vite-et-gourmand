@@ -1,5 +1,8 @@
 /**
  * Client de l'API PHP : requêtes JSON vers /api/*.php.
+ *
+ * Les requêtes qui modifient des données (POST, PUT, DELETE) joignent le jeton anti-CSRF
+ * de la session dans l'en-tête X-CSRF-Token.
  */
 
 export class ApiError extends Error {
@@ -11,7 +14,19 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, endpoint, body, { signal } = {}) {
+let csrfToken = null;
+let onSessionRefreshed = null;
+
+export function setCsrfToken(token) {
+  csrfToken = token ?? null;
+}
+
+/** Fonction appelée quand l'état de la session a dû être relu (jeton expiré). */
+export function setSessionRefreshHandler(handler) {
+  onSessionRefreshed = handler;
+}
+
+async function request(method, endpoint, body, { signal, retried = false } = {}) {
   const options = {
     method,
     signal,
@@ -19,6 +34,9 @@ async function request(method, endpoint, body, { signal } = {}) {
     headers: { Accept: "application/json" },
   };
 
+  if (method !== "GET" && csrfToken) {
+    options.headers["X-CSRF-Token"] = csrfToken;
+  }
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
@@ -33,6 +51,15 @@ async function request(method, endpoint, body, { signal } = {}) {
   }
 
   const data = await response.json().catch(() => ({}));
+
+  // Jeton CSRF absent ou périmé (session expirée) : on relit la session puis on réessaie une fois
+  if (response.status === 403 && data.code === "csrf" && !retried) {
+    const session = await request("GET", "auth/session.php");
+    setCsrfToken(session.csrfToken);
+    onSessionRefreshed?.(session);
+    return request(method, endpoint, body, { signal, retried: true });
+  }
+
   if (!response.ok) {
     throw new ApiError(data.error || "Une erreur est survenue.", response.status, data);
   }
