@@ -25,7 +25,10 @@ export function initNavigation() {
   return {
     /** Met à jour aria-current sur le lien de la page affichée et referme le menu mobile. */
     update(path) {
-      const section = "/" + (path.split("/")[1] || "");
+      // Les sous-pages sont rattachées à leur rubrique (une fiche menu relève de « Nos menus »)
+      const parents = { "/menu": "/menus" };
+      const first = "/" + (path.split("/")[1] || "");
+      const section = parents[first] ?? first;
       nav.querySelectorAll("a[data-route]").forEach((link) => {
         if (link.dataset.route === section) {
           link.setAttribute("aria-current", "page");

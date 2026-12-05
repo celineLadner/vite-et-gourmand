@@ -126,6 +126,11 @@ textarea {
   outline-offset: 3px;
 }
 
+/* Titres recevant le focus par programme (changement de page) : pas de contour */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* Texte réservé aux lecteurs d'écran */
 .visually-hidden {
   position: absolute !important;

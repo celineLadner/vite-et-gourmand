@@ -140,3 +140,137 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+.button-large {
+  min-height: 56px;
+  padding-inline: 2rem;
+  font-size: 1.05rem;
+}
+
+.button.is-disabled {
+  color: var(--color-muted);
+  background: var(--color-line);
+  border-color: var(--color-line);
+  cursor: not-allowed;
+}
+
+/* Étiquettes (thème, régime) */
+.tag {
+  display: inline-block;
+  padding: .2rem .7rem;
+  font-size: .8rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-green);
+  border-radius: 999px;
+}
+
+.tag-light {
+  color: var(--color-green-dark);
+  background: var(--color-green-pale);
+}
+
+.stock-badge {
+  display: inline-block;
+  margin: 0;
+  padding: .2rem .7rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--color-success);
+  background: #e3efe5;
+  border-radius: 999px;
+}
+
+.stock-badge.is-empty {
+  color: var(--color-danger);
+  background: #f6e1e1;
+}
+
+/* ---- Formulaires ---- */
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: .6rem .8rem;
+  background: #fff;
+  border: 1px solid #b9b5a8;   /* contraste du contour ≥ 3:1 (RGAA 3.3) */
+  border-radius: var(--radius);
+}
+
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border: 2px solid var(--color-danger);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.field-row .field {
+  margin-bottom: 0;
+}
+
+.field-help {
+  margin: 0;
+  font-size: .875rem;
+  color: var(--color-muted);
+}
+
+.field-error {
+  margin: var(--space-1) 0 0;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+/* Fil d'Ariane */
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) 0;
+  font-size: .9rem;
+  list-style: none;
+}
+
+.breadcrumb li + li::before {
+  content: "›";
+  margin-right: var(--space-2);
+  color: var(--color-muted);
+}
+
+.breadcrumb [aria-current] {
+  color: var(--color-muted);
+}
