@@ -293,3 +293,255 @@
   padding-block: var(--space-6);
   text-align: center;
 }
+
+/* ---- Catalogue des menus ---- */
+.catalog {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-5);
+}
+
+.filters-title {
+  font-size: 1.3rem;
+}
+
+.catalog-filters .button {
+  width: 100%;
+}
+
+.results-count {
+  margin-bottom: var(--space-3);
+  font-weight: 600;
+}
+
+.menu-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .menu-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1000px) {
+  .catalog { grid-template-columns: 290px 1fr; align-items: start; }
+  .catalog-filters { position: sticky; top: 96px; }
+}
+
+@media (min-width: 1240px) {
+  .menu-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow);
+}
+
+.menu-card-image {
+  position: relative;
+}
+
+.menu-card-image img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.menu-card-image .tag {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+}
+
+.menu-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.menu-card-body .eyebrow {
+  margin: 0;
+}
+
+.menu-card-title {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.menu-card-body > p:not(.eyebrow):not(.stock-badge) {
+  flex: 1;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.menu-card-meta {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-2) 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.menu-card-meta dt {
+  font-size: .8rem;
+  color: var(--color-muted);
+}
+
+.menu-card-meta dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.menu-card-price {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  color: var(--color-green-dark);
+}
+
+.menu-card .stock-badge {
+  align-self: flex-start;
+}
+
+/* ---- Détail d'un menu ---- */
+.menu-detail-top {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 960px) {
+  .menu-detail-top { grid-template-columns: 1.1fr 1fr; align-items: start; }
+}
+
+.gallery-main {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-large);
+}
+
+.gallery-thumbs {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-thumb {
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.gallery-thumb[aria-pressed="true"] {
+  border-color: var(--color-accent-button);
+}
+
+.gallery-thumb img {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+}
+
+.tags {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.lead {
+  font-size: 1.1rem;
+}
+
+.price-box {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.price-box p {
+  margin-bottom: var(--space-2);
+}
+
+.price-main strong {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--color-green-dark);
+}
+
+/* Conditions mises en évidence (exigence : le client ne doit pas pouvoir les manquer) */
+.conditions {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-accent-pale);
+  border: 2px solid var(--color-accent-button);
+  border-radius: var(--radius-large);
+}
+
+.conditions h2 {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-accent-text);
+}
+
+.conditions p:last-child {
+  margin: 0;
+}
+
+.menu-composition {
+  padding-block: var(--space-6) 0;
+}
+
+.course h3 {
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--color-accent);
+}
+
+.dish-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dish-list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.dish-description {
+  color: var(--color-muted);
+}
+
+.allergens {
+  font-size: .85rem;
+  color: var(--color-muted);
+}
+
+.allergen {
+  display: inline-block;
+  margin: 2px 2px 0 0;
+  padding: 0 .5rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  background: var(--color-accent-pale);
+  border-radius: 999px;
+}
+
+.menu-composition > .field-help {
+  margin-top: var(--space-3);
+}

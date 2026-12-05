@@ -11,9 +11,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, endpoint, body) {
+async function request(method, endpoint, body, { signal } = {}) {
   const options = {
     method,
+    signal,
     credentials: "same-origin",
     headers: { Accept: "application/json" },
   };
@@ -26,7 +27,8 @@ async function request(method, endpoint, body) {
   let response;
   try {
     response = await fetch(`/api/${endpoint}`, options);
-  } catch {
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
     throw new ApiError("Le serveur est injoignable. Vérifiez votre connexion.", 0);
   }
 
@@ -38,7 +40,7 @@ async function request(method, endpoint, body) {
 }
 
 export const api = {
-  get: (endpoint) => request("GET", endpoint),
+  get: (endpoint, options) => request("GET", endpoint, undefined, options),
   post: (endpoint, body) => request("POST", endpoint, body),
   put: (endpoint, body) => request("PUT", endpoint, body),
   delete: (endpoint, body) => request("DELETE", endpoint, body),
