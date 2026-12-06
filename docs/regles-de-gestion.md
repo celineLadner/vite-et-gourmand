@@ -60,10 +60,39 @@ Ce document recense les règles métier implémentées et la façon dont les poi
 - Au plus 3 demandes par heure et par compte, pour éviter d'inonder une boîte mail.
 - Le nouveau mot de passe respecte les mêmes règles qu'à l'inscription. Une fois changé, tous les liens encore ouverts pour ce compte sont invalidés.
 
-## Prix d'une commande
+## Commande d'un menu
+
+### Accès
+
+- Seul un client connecté (rôle « utilisateur ») peut commander. Un visiteur qui clique sur « Commander ce menu » est envoyé vers la connexion, puis ramené sur la commande avec le menu présélectionné.
+- Les employés et l'administrateur gèrent les commandes mais n'en passent pas depuis leur compte.
+
+### Informations demandées
+
+1. **Coordonnées** : nom, prénom, e-mail et GSM, préremplis depuis le compte et modifiables pour cette commande.
+2. **Prestation** : adresse de livraison (préremplie avec l'adresse du compte), date, heure souhaitée et précisions facultatives sur le lieu (étage, code, salle…).
+3. **Menu** : présélectionné quand on vient d'une fiche menu, sinon choisi dans la liste. Les menus épuisés ne peuvent pas être choisis.
+4. **Nombre de personnes** : au moins le minimum du menu.
+
+Avant de valider, le client doit cocher la case confirmant qu'il a lu les conditions du menu et les CGV. Ces conditions sont rappelées dans un encadré, avec la première date de livraison possible.
+
+### Contrôles
+
+- **Délai** : la date de livraison doit respecter le délai du menu (ex. 14 jours pour le Réveillon bordelais). La première date possible est indiquée au client.
+- **Créneau de livraison** *(interprétation)* : entre 8 h et 21 h, au plus un an à l'avance.
+- **Zone de livraison** *(interprétation)* : jusqu'à 100 km de Bordeaux. Au-delà, le client est invité à nous contacter.
+- **Stock** : chaque commande consomme une unité du stock du menu (« il reste 5 commandes possibles »). Le stock est verrouillé pendant l'enregistrement : deux clients ne peuvent pas obtenir la dernière unité en même temps.
+
+### Prix
 
 - Prix par personne = prix du menu ÷ nombre minimum de personnes.
-- Nombre de personnes ≥ minimum du menu (obligatoire).
-- **Remise de 10 %** sur le prix du menu dès *minimum + 5* personnes.
-- **Livraison** gratuite à Bordeaux. Ailleurs : 5 € + 0,59 € par kilomètre.
-- Les prix sont toujours recalculés côté serveur ; ceux envoyés par le navigateur ne sont jamais utilisés.
+- **Remise de 10 %** sur le prix du menu dès *minimum + 5* personnes. Elle ne s'applique pas aux frais de livraison.
+- **Livraison** gratuite à Bordeaux. Ailleurs : 5 € + 0,59 € par kilomètre parcouru.
+- La distance est la **distance routière** depuis nos cuisines (12 quai des Chartrons). Elle est calculée par le serveur avec les services publics de l'IGN (Géoplateforme : géocodage de l'adresse, puis itinéraire le plus court). Le client ne saisit jamais la distance : il ne peut donc pas la modifier pour payer moins. « Bordeaux » correspond au code INSEE de la commune (33063), et non au texte saisi.
+- Le détail du prix (menu, remise, livraison, total) se met à jour pendant la saisie. Le serveur recalcule tout à la validation, en centimes pour éviter les erreurs d'arrondi. Les montants envoyés par le navigateur ne sont jamais utilisés.
+- Les prix et les coordonnées sont **copiés dans la commande** : une modification ultérieure du menu ou du profil ne la change pas.
+
+### Après la validation
+
+- La commande reçoit un numéro lisible (`VG-<année>-<numéro>`) et le statut « en attente ». Ce premier état est enregistré dans l'historique avec sa date et son heure.
+- Un courriel de confirmation reprend le menu, la date, l'adresse et le détail du prix.
