@@ -51,6 +51,28 @@ final class MailTemplates
         );
     }
 
+    /**
+     * Confirmation envoyée après une commande.
+     *
+     * @param array{email: string, firstName: string, lastName: string} $customer
+     * @param list<array{string, string}> $details lignes du récapitulatif (libellé, valeur)
+     */
+    public function orderConfirmation(array $customer, string $orderNumber, array $details): Message
+    {
+        return $this->message(
+            $customer,
+            "Confirmation de votre commande $orderNumber",
+            [
+                sprintf('Bonjour %s,', $customer['firstName']),
+                "Merci pour votre commande ! Nous l'avons bien reçue sous le numéro $orderNumber.",
+                "Notre équipe va la valider très prochainement. Tant qu'elle n'est pas acceptée, vous pouvez la modifier ou l'annuler depuis votre espace.",
+            ],
+            ['label' => 'Suivre ma commande', 'url' => $this->url('/mon-espace')],
+            ['À très bientôt,', 'Julie et José, Vite & Gourmand'],
+            $details,
+        );
+    }
+
     private function url(string $path): string
     {
         return rtrim($this->appUrl, '/') . '/#' . $path;
@@ -61,8 +83,9 @@ final class MailTemplates
      * @param list<string> $paragraphs
      * @param array{label: string, url: string} $button
      * @param list<string> $footer
+     * @param list<array{string, string}> $details tableau récapitulatif facultatif (libellé, valeur)
      */
-    private function message(array $user, string $subject, array $paragraphs, array $button, array $footer): Message
+    private function message(array $user, string $subject, array $paragraphs, array $button, array $footer, array $details = []): Message
     {
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
@@ -71,6 +94,14 @@ final class MailTemplates
             $paragraphs
         ));
         $htmlFooter = implode('<br>', array_map($e, $footer));
+        $htmlDetails = $details === [] ? '' : '<table role="presentation" style="width:100%;margin:8px 0 16px;border-collapse:collapse">'
+            . implode('', array_map(
+                static fn (array $row): string => '<tr><td style="padding:6px 8px 6px 0;border-bottom:1px solid #e5e1d6;color:#5c645c">'
+                    . $e($row[0]) . '</td><td style="padding:6px 0;border-bottom:1px solid #e5e1d6;text-align:right;font-weight:bold">'
+                    . $e($row[1]) . '</td></tr>',
+                $details
+            ))
+            . '</table>';
 
         $html = <<<HTML
             <!doctype html>
@@ -79,6 +110,7 @@ final class MailTemplates
               <div style="max-width:560px;margin:0 auto;padding:32px;background:#ffffff;border-radius:12px">
                 <p style="margin:0 0 24px;font-size:20px;font-weight:bold;color:#354c3b">Vite &amp; Gourmand</p>
                 {$htmlParagraphs}
+                {$htmlDetails}
                 <p style="margin:24px 0">
                   <a href="{$e($button['url'])}" style="display:inline-block;padding:12px 20px;background:#354c3b;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold">{$e($button['label'])}</a>
                 </p>
@@ -89,7 +121,13 @@ final class MailTemplates
             </html>
             HTML;
 
-        $text = implode("\n\n", [...$paragraphs, $button['label'] . ' : ' . $button['url'], implode("\n", $footer)]);
+        $textDetails = implode("\n", array_map(static fn (array $row): string => "- {$row[0]} : {$row[1]}", $details));
+        $text = implode("\n\n", array_filter([
+            ...$paragraphs,
+            $textDetails,
+            $button['label'] . ' : ' . $button['url'],
+            implode("\n", $footer),
+        ]));
 
         return new Message($user['email'], $user['firstName'] . ' ' . $user['lastName'], $subject, $html, $text);
     }
