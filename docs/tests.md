@@ -123,5 +123,26 @@ Les courriels envoyés sont consultables dans Mailpit : http://localhost:8025.
 | O13 | phpMyAdmin : table `menus` | Stock du menu diminué de 1 ; `order_status_history` contient l'état « pending » |
 | O14 | Connecté en tant que Julie (employée), ouvrir `#/commande` | Redirection vers « Mon espace » |
 
+### Espace utilisateur
+
+Compte de test : Thomas (`thomas.martin@exemple.test`).
+
+| N° | Action | Résultat attendu |
+|---|---|---|
+| U1 | « Mon espace » | 5 commandes, la plus récente en premier, chacune avec son statut |
+| U2 | Commande VG-2026-0008 (en attente) | Boutons « Modifier » et « Annuler » ; le suivi n'est pas encore disponible |
+| U3 | « Modifier la commande » | Formulaire prérempli, menu affiché mais non modifiable |
+| U4 | Passer à 11 personnes et enregistrer | Retour au détail : remise de 10 % appliquée, total recalculé |
+| U5 | « Annuler la commande » puis « Non, la conserver » | Rien ne change |
+| U6 | « Annuler la commande » puis « Oui » | Statut « Annulée », boutons disparus ; courriel d'annulation dans Mailpit |
+| U7 | Commande VG-2026-0005 | Suivi complet avec dates et heures, encadré « Matériel à restituer », aucun bouton de modification |
+| U8 | Commande VG-2026-0010 (terminée) : envoyer l'avis vide | Erreurs sous la note et le commentaire, focus sur la note |
+| U9 | Choisir 4 étoiles (clavier : flèches) et écrire un commentaire | Avis affiché « En attente de validation par notre équipe » |
+| U10 | Commande VG-2026-0003 | Avis existant affiché, « Publié sur le site » |
+| U11 | Ouvrir `#/mon-espace/commande/2` (commande de Marie) | « Cette commande est introuvable. » |
+| U12 | « Modifier mes informations » : changer le téléphone | « Vos informations ont été enregistrées. » |
+| U13 | Mettre l'e-mail de Marie | « Cette adresse e-mail est déjà utilisée par un autre compte. » |
+| U14 | Changer le mot de passe avec un mot de passe actuel faux | « Le mot de passe actuel est incorrect. » |
+
 <!-- Les parcours fonctionnels (visiteur, utilisateur, employé, administrateur)
      sont ajoutés au fil des fonctionnalités. -->
