@@ -357,3 +357,45 @@ legend {
   background: currentColor;
   box-shadow: inset 0 0 0 2px #fff;
 }
+
+/* Bouton d'action destructrice (annulation) */
+.button-danger {
+  color: #fff;
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.button-danger:hover {
+  background: #7f2222;
+  border-color: #7f2222;
+}
+
+/* Statut d'une commande : couleur + libellé écrit (l'information ne repose jamais sur la couleur seule) */
+.order-status {
+  display: inline-block;
+  padding: .3rem .75rem;
+  font-size: .85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-green-dark);
+  background: var(--color-green-pale);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.status-pending,
+.status-awaiting_equipment {
+  color: var(--color-accent-text);
+  background: var(--color-accent-pale);
+}
+
+.status-completed {
+  color: #fff;
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.status-cancelled {
+  color: var(--color-danger);
+  background: #fdf0ee;
+}
