@@ -36,4 +36,14 @@ final class MailTemplatesTest extends TestCase
         self::assertStringNotContainsString('<b>Marie</b>', $message->html);
         self::assertStringContainsString('&lt;b&gt;Marie&lt;/b&gt;', $message->html);
     }
+
+    public function testEveryEmailStatesThatTheSiteIsADemonstration(): void
+    {
+        $templates = new MailTemplates('http://localhost');
+
+        foreach ([$templates->welcome(self::USER), $templates->passwordReset(self::USER, str_repeat('ab', 32), 60)] as $message) {
+            self::assertStringContainsString('Site de démonstration', $message->text);
+            self::assertStringContainsString('Site de démonstration', $message->html);
+        }
+    }
 }

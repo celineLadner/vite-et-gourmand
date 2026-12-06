@@ -325,7 +325,7 @@
 
 @media (min-width: 1000px) {
   .catalog { grid-template-columns: 290px 1fr; align-items: start; }
-  .catalog-filters { position: sticky; top: 96px; }
+  .catalog-filters { position: sticky; top: var(--sticky-top); }
 }
 
 @media (min-width: 1240px) {

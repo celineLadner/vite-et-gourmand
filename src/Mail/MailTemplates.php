@@ -9,6 +9,9 @@ namespace App\Mail;
  */
 final class MailTemplates
 {
+    /** Rappel ajouté à chaque courriel : le site est une démonstration (projet de formation). */
+    public const DEMO_NOTICE = 'Site de démonstration : Vite & Gourmand est une entreprise fictive (projet de formation). Aucune commande ne sera livrée ni facturée.';
+
     public function __construct(private readonly string $appUrl)
     {
     }
@@ -85,12 +88,13 @@ final class MailTemplates
                 <p style="margin:0 0 16px;font-size:14px;color:#5c645c">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>{$e($button['url'])}</p>
                 <p style="margin:24px 0 0">{$htmlFooter}</p>
               </div>
+              <p style="max-width:560px;margin:16px auto 0;font-size:12px;color:#5c645c;text-align:center">{$e(self::DEMO_NOTICE)}</p>
             </body>
             </html>
             HTML;
 
         $text = implode("\n\n", [...$paragraphs, $button['label'] . ' : ' . $button['url'], implode("\n", $footer)]);
 
-        return new Message($user['email'], $user['firstName'] . ' ' . $user['lastName'], $subject, $html, $text);
+        return new Message($user['email'], $user['firstName'] . ' ' . $user['lastName'], $subject, $html, $text . "\n\n" . self::DEMO_NOTICE);
     }
 }
