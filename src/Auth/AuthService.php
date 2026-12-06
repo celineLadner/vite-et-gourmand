@@ -10,6 +10,7 @@ use App\Mail\Mailer;
 use App\Mail\MailTemplates;
 use App\Mail\SmtpMailer;
 use App\Repository\UserRepository;
+use App\Validation\Rules;
 use PDO;
 use Throwable;
 
@@ -83,13 +84,13 @@ final class AuthService
      */
     public function login(string $email, string $password, string $ip): int
     {
-        $email = Registration::normalizeEmail($email);
+        $email = Rules::normalizeEmail($email);
 
         if ($this->throttle->isBlocked($email, $ip)) {
             throw AuthErrors::tooManyAttempts();
         }
 
-        $user = Registration::isValidEmail($email) ? $this->users->findForLogin($email) : null;
+        $user = Rules::isValidEmail($email) ? $this->users->findForLogin($email) : null;
         $passwordMatches = password_verify($password, $user['password_hash'] ?? self::DUMMY_HASH);
 
         if ($user === null || !$passwordMatches || !(bool) $user['is_active']) {
@@ -113,8 +114,8 @@ final class AuthService
      */
     public function requestPasswordReset(string $email): void
     {
-        $email = Registration::normalizeEmail($email);
-        if (!Registration::isValidEmail($email)) {
+        $email = Rules::normalizeEmail($email);
+        if (!Rules::isValidEmail($email)) {
             throw new ValidationException(['email' => 'L\'adresse e-mail n\'est pas valide.']);
         }
 
