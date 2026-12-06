@@ -4,6 +4,8 @@ Application web de traiteur pour l'entreprise **Vite & Gourmand** (Bordeaux) : p
 
 Projet réalisé dans le cadre de l'ECF du titre professionnel **Développeur Web et Web Mobile**.
 
+> **Site de démonstration** : Vite & Gourmand est une entreprise fictive. Un bandeau, toujours visible en haut de chaque page, et une mention en bas de chaque courriel le rappellent : aucune commande n'est livrée ni facturée.
+
 ## Stack technique
 
 | Couche | Technologie |

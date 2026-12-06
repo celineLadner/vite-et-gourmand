@@ -35,10 +35,36 @@
 }
 
 /* ---- En-tête ---- */
-.site-header {
+/* Bandeau de démonstration et en-tête restent visibles pendant le défilement */
+:root {
+  --sticky-top: 7.5rem;   /* hauteur du bloc fixé + marge, pour les éléments collants des pages */
+}
+
+.site-top {
   position: sticky;
   z-index: 50;
   top: 0;
+}
+
+.demo-banner {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: .8rem;
+  line-height: 1.4;
+  text-align: center;
+  color: #fff;
+  background: var(--color-accent-text);   /* contraste avec le blanc : 5,34:1 */
+}
+
+/* Sur petit écran, le bandeau reste court pour ne pas masquer le contenu */
+@media (max-width: 599px) {
+  .demo-banner-detail {
+    display: none;
+  }
+}
+
+.site-header {
+  position: relative;
   background: rgba(247, 244, 237, .96);
   border-bottom: 1px solid var(--color-line);
   backdrop-filter: blur(8px);

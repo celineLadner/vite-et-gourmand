@@ -19,28 +19,37 @@
 
   <p class="announcement">Le goût des belles occasions, depuis 25 ans à Bordeaux</p>
 
-  <header class="site-header">
-    <div class="container">
-      <a class="brand" href="#/" aria-label="Vite &amp; Gourmand, retour à l'accueil">
-        <span class="brand-mark" aria-hidden="true">V<span>&amp;</span>G</span>
-        <span class="brand-name" aria-hidden="true"><strong>Vite &amp; Gourmand</strong><small>TRAITEUR · BORDEAUX</small></span>
-      </a>
+  <!-- Bloc fixé en haut de l'écran : bandeau de démonstration + en-tête -->
+  <div class="site-top">
+    <p class="demo-banner" role="note">
+      <strong>Site de démonstration</strong> :
+      <span class="demo-banner-detail">Vite &amp; Gourmand est une entreprise fictive (projet de formation).</span>
+      Aucune commande ne sera livrée ni facturée.
+    </p>
 
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
-        <span class="nav-toggle-icon" aria-hidden="true"></span>
-        <span class="nav-toggle-label">Menu</span>
-      </button>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="#/" aria-label="Vite &amp; Gourmand, retour à l'accueil">
+          <span class="brand-mark" aria-hidden="true">V<span>&amp;</span>G</span>
+          <span class="brand-name" aria-hidden="true"><strong>Vite &amp; Gourmand</strong><small>TRAITEUR · BORDEAUX</small></span>
+        </a>
 
-      <nav id="main-nav" class="main-nav" aria-label="Navigation principale">
-        <ul>
-          <li><a href="#/" data-route="/">Accueil</a></li>
-          <li><a href="#/menus" data-route="/menus">Nos menus</a></li>
-          <li><a href="#/contact" data-route="/contact">Contact</a></li>
-          <li class="nav-account-item" id="nav-account-item"><a class="nav-account" href="#/connexion" data-route="/connexion">Connexion</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+          <span class="nav-toggle-icon" aria-hidden="true"></span>
+          <span class="nav-toggle-label">Menu</span>
+        </button>
+
+        <nav id="main-nav" class="main-nav" aria-label="Navigation principale">
+          <ul>
+            <li><a href="#/" data-route="/">Accueil</a></li>
+            <li><a href="#/menus" data-route="/menus">Nos menus</a></li>
+            <li><a href="#/contact" data-route="/contact">Contact</a></li>
+            <li class="nav-account-item" id="nav-account-item"><a class="nav-account" href="#/connexion" data-route="/connexion">Connexion</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  </div>
 
   <main id="main" tabindex="-1">
     <noscript>
