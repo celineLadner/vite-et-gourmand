@@ -14,6 +14,7 @@ import { loginPage } from "./pages/login.js";
 import { registerPage } from "./pages/register.js";
 import { forgotPasswordPage, resetPasswordPage } from "./pages/password.js";
 import { accountPage } from "./pages/account.js";
+import { orderPage } from "./pages/order.js";
 import { notFoundPage } from "./pages/not-found.js";
 
 addRoute("/", homePage);
@@ -24,6 +25,8 @@ addRoute("/inscription", registerPage);
 addRoute("/mot-de-passe-oublie", forgotPasswordPage);
 addRoute("/reinitialiser-mot-de-passe/:token", resetPasswordPage);
 addRoute("/mon-espace", accountPage);
+addRoute("/commande", orderPage);
+addRoute("/commande/:slug", orderPage);
 addRoute("/mentions-legales", legalNoticePage);
 addRoute("/cgv", termsPage);
 setNotFound(notFoundPage);

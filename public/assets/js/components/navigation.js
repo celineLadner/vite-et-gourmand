@@ -7,6 +7,7 @@ import { escapeHtml } from "../utils.js";
 /** Les sous-pages sont rattachées à leur rubrique (une fiche menu relève de « Nos menus »). */
 const PARENTS = {
   "/menu": "/menus",
+  "/commande": "/menus",
   "/inscription": "/connexion",
   "/mot-de-passe-oublie": "/connexion",
   "/reinitialiser-mot-de-passe": "/connexion",
