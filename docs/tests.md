@@ -104,5 +104,24 @@ Les courriels envoyés sont consultables dans Mailpit : http://localhost:8025.
 | A15 | Rouvrir le même lien | « Ce lien de réinitialisation n'est plus valide… » |
 | A16 | Bouton « Afficher » d'un champ mot de passe | Le mot de passe devient lisible, le bouton indique « Masquer » |
 
+### Commande d'un menu
+
+| N° | Action | Résultat attendu |
+|---|---|---|
+| O1 | Déconnecté, « Commander ce menu » sur Le Bord de Garonne | Page de connexion ; après connexion de Thomas, retour sur la commande avec le menu présélectionné |
+| O2 | Observer le formulaire | Nom, prénom, e-mail, GSM et adresse préremplis ; conditions du menu encadrées avec la première date possible |
+| O3 | Adresse de Thomas (Mérignac) | Livraison « 7,71 € (4,6 km) » dans le récapitulatif |
+| O4 | Adresse « 8 rue Sainte-Catherine, 33000 Bordeaux » | Livraison « Offerte (Bordeaux) » |
+| O5 | Adresse inexistante (« 999 rue qui n'existe pas ») | Message « Nous ne trouvons pas cette adresse… » sous le champ |
+| O6 | 10 personnes, puis 11 personnes | À 10 : « Plus que 1 personne pour bénéficier de 10 % de remise » ; à 11 : ligne « Remise de 10 % » |
+| O7 | Nombre de personnes inférieur au minimum | Avertissement dans le récapitulatif, envoi refusé |
+| O8 | Valider sans date, heure ni case cochée | Un message sous chaque champ manquant, focus sur le premier |
+| O9 | Choisir Le Réveillon bordelais | Délai de 14 jours : la première date possible est mise à jour |
+| O10 | Heure 22:00 | « Nous livrons entre 8 h et 21 h. » |
+| O11 | Commande complète | Confirmation avec le numéro `VG-…` et le total, focus sur le message |
+| O12 | Mailpit | Courriel « Confirmation de votre commande VG-… » avec le détail du prix |
+| O13 | phpMyAdmin : table `menus` | Stock du menu diminué de 1 ; `order_status_history` contient l'état « pending » |
+| O14 | Connecté en tant que Julie (employée), ouvrir `#/commande` | Redirection vers « Mon espace » |
+
 <!-- Les parcours fonctionnels (visiteur, utilisateur, employé, administrateur)
      sont ajoutés au fil des fonctionnalités. -->
