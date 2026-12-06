@@ -174,6 +174,82 @@ final class OrderServiceTest extends DatabaseTestCase
         $this->orders->place(self::THOMAS, $this->request());
     }
 
+    // --- Modification et annulation par le client (commande 8 : Thomas, en attente) ---
+
+    private function updateData(array $overrides = []): array
+    {
+        return $overrides + [
+            'firstName' => 'Thomas', 'lastName' => 'Martin', 'email' => 'thomas.martin@exemple.test', 'phone' => '0698765432',
+            'deliveryAddress' => '8 rue Sainte-Catherine', 'deliveryPostalCode' => '33000', 'deliveryCity' => 'Bordeaux',
+            'deliveryDate' => $this->today->modify('+20 days')->format('Y-m-d'), 'deliveryTime' => '19:00',
+            'peopleCount' => 11, 'notes' => 'Interphone Martin',
+        ];
+    }
+
+    public function testCustomerCanUpdateAPendingOrderAndPricesAreRecalculated(): void
+    {
+        // Douceur de Pâques : 192 € pour 6, soit 32 € par personne
+        $this->orders->update(self::THOMAS, 8, $this->updateData(['menuId' => self::BORD_DE_GARONNE]));
+
+        $order = $this->pdo->query('SELECT * FROM orders WHERE id = 8')->fetch();
+        self::assertSame(5, (int) $order['menu_id'], 'Le menu ne peut pas être changé.');
+        self::assertSame('Bordeaux', $order['delivery_city']);
+        self::assertSame(11, (int) $order['people_count']);
+        self::assertSame('352.00', $order['menu_price']);
+        self::assertSame('35.20', $order['discount_amount']);
+        self::assertSame('0.00', $order['delivery_fee']);
+        self::assertSame('316.80', $order['total_price']);
+        self::assertSame('Interphone Martin', $order['customer_notes']);
+        self::assertSame('pending', $order['status']);
+    }
+
+    public function testKeepingTheSameDateSkipsTheLeadTimeCheck(): void
+    {
+        $this->pdo->exec('UPDATE orders SET delivery_date = CURDATE() + INTERVAL 2 DAY WHERE id = 8');
+        $sameDate = $this->pdo->query('SELECT delivery_date FROM orders WHERE id = 8')->fetchColumn();
+
+        $this->orders->update(self::THOMAS, 8, $this->updateData(['deliveryDate' => $sameDate, 'peopleCount' => 6]));
+
+        self::assertSame('6', (string) $this->pdo->query('SELECT people_count FROM orders WHERE id = 8')->fetchColumn());
+    }
+
+    public function testAcceptedOrderCannotBeUpdatedOrCancelled(): void
+    {
+        foreach ([fn () => $this->orders->update(self::THOMAS, 5, $this->updateData()), fn () => $this->orders->cancel(self::THOMAS, 5)] as $action) {
+            try {
+                $action();
+                self::fail('HttpException 409 attendue.');
+            } catch (HttpException $exception) {
+                self::assertSame(409, $exception->status);
+            }
+        }
+    }
+
+    public function testCustomerCannotTouchSomeoneElsesOrder(): void
+    {
+        // Commande 6 : Marie
+        try {
+            $this->orders->cancel(self::THOMAS, 6);
+            self::fail('HttpException 404 attendue.');
+        } catch (HttpException $exception) {
+            self::assertSame(404, $exception->status);
+        }
+    }
+
+    public function testCancellationRestoresStockRecordsHistoryAndSendsAnEmail(): void
+    {
+        $stockBefore = $this->stock(5);
+
+        $this->orders->cancel(self::THOMAS, 8);
+
+        $order = $this->pdo->query('SELECT status, cancelled_by FROM orders WHERE id = 8')->fetch();
+        self::assertSame(['status' => 'cancelled', 'cancelled_by' => self::THOMAS], $order);
+        self::assertSame($stockBefore + 1, $this->stock(5));
+        self::assertSame('cancelled', $this->pdo->query('SELECT status FROM order_status_history WHERE order_id = 8 ORDER BY id DESC LIMIT 1')->fetchColumn());
+        self::assertCount(1, $this->mailer->sent);
+        self::assertStringContainsString('Annulation de votre commande VG-2026-0008', $this->mailer->sent[0]->subject);
+    }
+
     /** @return array<string, string> */
     private function errorsFor(callable $action): array
     {
