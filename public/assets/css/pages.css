@@ -876,6 +876,6 @@
 
   .order-summary {
     position: sticky;
-    top: 96px;
+    top: var(--sticky-top, 96px);   /* hauteur du bloc fixé en haut de l'écran */
   }
 }
