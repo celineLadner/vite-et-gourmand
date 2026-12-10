@@ -55,6 +55,31 @@ export function renderField(name, label, options = {}) {
     </div>`;
 }
 
+/**
+ * Groupe de boutons radio dans un fieldset dont la légende sert de libellé ;
+ * l'erreur est reliée au groupe (aria-describedby).
+ * choices : [{ value, label }] ; options : help, value (valeur cochée), required
+ */
+export function renderRadioGroup(name, legend, choices, options = {}) {
+  const { help, value = "", required = true } = options;
+  const id = `field-${name}`;
+  const describedBy = [help ? `${id}-help` : null, `${id}-error`].filter(Boolean).join(" ");
+
+  return `
+    <fieldset class="field radio-group" aria-describedby="${describedBy}">
+      <legend>${escapeHtml(legend)}${required ? ' <span class="required" aria-hidden="true">*</span>' : ""}</legend>
+      ${help ? `<p class="field-help" id="${id}-help">${escapeHtml(help)}</p>` : ""}
+      <div class="radio-options">
+        ${choices.map((choice, index) => `
+          <label class="radio-option">
+            <input type="radio" name="${name}" value="${escapeHtml(choice.value)}" id="${id}-${index}"${String(choice.value) === String(value) ? " checked" : ""}${required ? " required" : ""}>
+            <span>${escapeHtml(choice.label)}</span>
+          </label>`).join("")}
+      </div>
+      <p class="field-error" id="${id}-error"></p>
+    </fieldset>`;
+}
+
 /** Liste des règles du mot de passe, cochées au fur et à mesure de la saisie. */
 export function renderPasswordRules(fieldName) {
   return `
@@ -106,12 +131,14 @@ export function showFieldErrors(form, errors = {}) {
   clearFieldErrors(form);
   let first = null;
   for (const [name, message] of Object.entries(errors)) {
-    const input = form.elements[name];
+    const element = form.elements[name];
     const error = form.querySelector(`#field-${name}-error`);
-    if (!input || !error) continue;
-    input.setAttribute("aria-invalid", "true");
+    if (!element || !error) continue;
+    // Groupe de boutons radio : chaque bouton est signalé, le focus va sur le premier
+    const inputs = element instanceof RadioNodeList ? [...element] : [element];
+    inputs.forEach((input) => input.setAttribute("aria-invalid", "true"));
     error.textContent = message;
-    first ??= input;
+    first ??= inputs[0];
   }
   first?.focus();
   return first !== null;

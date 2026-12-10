@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // POST /api/orders/delivery-quote.php : frais de livraison pour une adresse (affichés avant validation)
+// Client (commande) ou équipe (modification d'une commande après contact du client)
 
 use App\Auth\Auth;
 use App\Http\Api;
@@ -15,7 +16,7 @@ require dirname(__DIR__, 3) . '/src/bootstrap.php';
 
 Api::handle([
     'POST' => static function (): never {
-        Auth::require([Auth::ROLE_USER]);
+        Auth::require([Auth::ROLE_USER, ...Auth::STAFF_ROLES]);
 
         $data = Request::json();
         $address = Rules::text($data, 'deliveryAddress');
