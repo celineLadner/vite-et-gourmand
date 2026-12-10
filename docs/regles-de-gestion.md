@@ -96,3 +96,30 @@ Avant de valider, le client doit cocher la case confirmant qu'il a lu les condit
 
 - La commande reçoit un numéro lisible (`VG-<année>-<numéro>`) et le statut « en attente ». Ce premier état est enregistré dans l'historique avec sa date et son heure.
 - Un courriel de confirmation reprend le menu, la date, l'adresse et le détail du prix.
+
+## Espace utilisateur
+
+### Mes commandes
+
+- Le client voit toutes ses commandes, de la plus récente à la plus ancienne, avec leur statut, la date de livraison, le nombre de personnes et le total.
+- Le détail d'une commande reprend la prestation, les coordonnées, le prix (menu, remise, livraison) et, une fois la commande acceptée, le **suivi** : chaque état avec sa date et son heure, et la note éventuelle de l'équipe.
+- Un client ne peut consulter que ses propres commandes. Pour une commande qui ne lui appartient pas, la réponse est la même que pour une commande inexistante.
+- Quand du matériel doit être restitué, un encadré rappelle la règle des 10 jours ouvrés et des 600 € de frais.
+
+### Modification et annulation
+
+- Possibles **tant que la commande est « en attente »**, c'est-à-dire tant qu'aucun employé ne l'a acceptée. Le serveur revérifie le statut au moment de l'enregistrement, au cas où un employé l'aurait acceptée entre-temps.
+- **Tout est modifiable sauf le menu** : coordonnées, adresse, date, heure, précisions et nombre de personnes. Le prix et la distance sont recalculés.
+- Le délai du menu ne s'applique qu'à une **nouvelle** date *(interprétation)* : un client peut corriger son téléphone à l'approche de la prestation sans être bloqué.
+- L'annulation demande une confirmation. Elle est enregistrée dans l'historique, le menu redevient disponible (stock + 1) et un courriel confirme l'annulation.
+
+### Avis
+
+- Possible une fois la commande **terminée**, une seule fois par commande : une note de 1 à 5 et un commentaire de 10 à 1 000 caractères.
+- L'avis reste « en attente » jusqu'à sa validation par un employé. Seuls les avis validés apparaissent sur la page d'accueil, avec le prénom et l'initiale du nom.
+
+### Mes informations
+
+- Le client modifie ses nom, prénom, téléphone, e-mail et adresse. L'e-mail doit rester unique.
+- Les nouvelles informations préremplissent les prochaines commandes. Les commandes déjà passées gardent les coordonnées d'origine.
+- Le changement de mot de passe exige le mot de passe actuel et respecte la même politique qu'à l'inscription. L'identifiant de session est renouvelé après le changement.

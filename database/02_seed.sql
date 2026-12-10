@@ -214,7 +214,11 @@ INSERT INTO orders (id, order_number, user_id, menu_id, status,
         '8 rue Sainte-Catherine', '33000', 'Bordeaux', CURDATE() + INTERVAL 20 DAY, '20:00', 0.0,
         6, 288.00, 0.00, 0.00, 288.00, 0,
         'Date indisponible : la cliente a préféré annuler plutôt que décaler la prestation.', 'phone', 2,
-        NOW() - INTERVAL 4 DAY);
+        NOW() - INTERVAL 4 DAY),
+    -- Terminée sans avis (le client peut encore donner son avis)
+    (10, 'VG-2026-0010', 4, 7, 'completed', 'Thomas', 'Martin', 'thomas.martin@exemple.test', '0698765432',
+        '25 avenue de la Marne', '33700', 'Mérignac', CURDATE() - INTERVAL 5 DAY, '11:00', 12.0,
+        10, 230.00, 0.00, 12.08, 242.08, 0, NULL, NULL, NULL, NOW() - INTERVAL 12 DAY);
 
 INSERT INTO order_status_history (order_id, status, changed_by, note, changed_at) VALUES
     (1, 'pending',            4, NULL, NOW() - INTERVAL 60 DAY),
@@ -255,7 +259,13 @@ INSERT INTO order_status_history (order_id, status, changed_by, note, changed_at
     (7, 'accepted',           2, NULL, NOW() - INTERVAL 1 DAY),
     (8, 'pending',            4, NULL, NOW() - INTERVAL 1 DAY),
     (9, 'pending',            3, NULL, NOW() - INTERVAL 4 DAY),
-    (9, 'cancelled',          2, 'Contact téléphonique avec la cliente avant annulation.', NOW() - INTERVAL 3 DAY);
+    (9, 'cancelled',          2, 'Contact téléphonique avec la cliente avant annulation.', NOW() - INTERVAL 3 DAY),
+    (10, 'pending',           4, NULL, NOW() - INTERVAL 12 DAY),
+    (10, 'accepted',          2, NULL, NOW() - INTERVAL 11 DAY),
+    (10, 'preparing',         2, NULL, NOW() - INTERVAL 6 DAY),
+    (10, 'delivering',        2, NULL, NOW() - INTERVAL 5 DAY - INTERVAL 2 HOUR),
+    (10, 'delivered',         2, NULL, NOW() - INTERVAL 5 DAY),
+    (10, 'completed',         2, NULL, NOW() - INTERVAL 5 DAY + INTERVAL 1 HOUR);
 
 -- -----------------------------------------------------------------------------
 -- Avis (seuls les avis « approved » sont publiés sur la page d'accueil)

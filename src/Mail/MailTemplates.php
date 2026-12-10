@@ -76,6 +76,26 @@ final class MailTemplates
         );
     }
 
+    /**
+     * Confirmation d'une annulation faite par le client depuis son espace.
+     *
+     * @param array{email: string, firstName: string, lastName: string} $customer
+     */
+    public function orderCancelled(array $customer, string $orderNumber): Message
+    {
+        return $this->message(
+            $customer,
+            "Annulation de votre commande $orderNumber",
+            [
+                sprintf('Bonjour %s,', $customer['firstName']),
+                "Votre commande $orderNumber a bien été annulée. Aucun montant ne vous sera demandé.",
+                'Nous espérons vous régaler une prochaine fois !',
+            ],
+            ['label' => 'Découvrir nos menus', 'url' => $this->url('/menus')],
+            ['À très bientôt,', 'Julie et José, Vite & Gourmand'],
+        );
+    }
+
     private function url(string $path): string
     {
         return rtrim($this->appUrl, '/') . '/#' . $path;
