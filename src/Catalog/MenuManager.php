@@ -235,14 +235,14 @@ final class MenuManager
                 mb_strlen($title) > 150 => 'Le titre ne doit pas dépasser 150 caractères.',
                 default => null,
             },
-            'description' => self::longTextError($description, 'La description'),
+            'description' => self::longTextError($description, 'La description', 'doit'),
             'themeId' => $themeId === null || !$this->exists('themes', $themeId) ? 'Choisissez un thème.' : null,
             'dietId' => $dietId === null || !$this->exists('diets', $dietId) ? 'Choisissez un régime.' : null,
             'minPeople' => $minPeople === null ? 'Indiquez un nombre de personnes entre 1 et 500.' : null,
             'price' => $price === null ? 'Indiquez un prix entre 0,01 € et 99 999,99 € (ex. 168,50).' : null,
             'stock' => $stock === null ? 'Indiquez un stock entre 0 et 9 999 commandes.' : null,
             'leadDays' => $leadDays === null ? 'Indiquez un délai entre 0 et 365 jours.' : null,
-            'conditions' => self::longTextError($conditions, 'Les conditions'),
+            'conditions' => self::longTextError($conditions, 'Les conditions', 'doivent'),
             'dishIds' => $this->dishesError($dishIds),
             'images' => $imagesError,
         ]);
@@ -266,11 +266,11 @@ final class MenuManager
         ];
     }
 
-    private static function longTextError(string $value, string $label): ?string
+    private static function longTextError(string $value, string $label, string $verb): ?string
     {
         return match (true) {
-            mb_strlen($value) < 10 => "$label doit contenir au moins 10 caractères.",
-            mb_strlen($value) > self::TEXT_MAX_LENGTH => sprintf('%s ne doit pas dépasser %d caractères.', $label, self::TEXT_MAX_LENGTH),
+            mb_strlen($value) < 10 => "$label $verb contenir au moins 10 caractères.",
+            mb_strlen($value) > self::TEXT_MAX_LENGTH => sprintf('%s ne %s pas dépasser %d caractères.', $label, $verb, self::TEXT_MAX_LENGTH),
             default => null,
         };
     }
