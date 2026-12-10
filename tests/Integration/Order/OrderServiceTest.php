@@ -250,6 +250,52 @@ final class OrderServiceTest extends DatabaseTestCase
         self::assertStringContainsString('Annulation de votre commande VG-2026-0008', $this->mailer->sent[0]->subject);
     }
 
+    // --- Modification par l'équipe après contact du client ---
+
+    public function testStaffCanUpdateAnAcceptedOrderWithoutTheLeadTimeAndTheChangeIsTraced(): void
+    {
+        // Commande 7 : Marie, acceptée, Jardin de saison (150 € pour 6, délai 4 jours)
+        $tomorrow = $this->today->modify('+1 day')->format('Y-m-d');
+
+        $result = $this->orders->updateByStaff(2, 7, $this->updateData([
+            'firstName' => 'Marie', 'lastName' => 'Dupont', 'email' => 'marie.dupont@exemple.test', 'phone' => '0612345678',
+            'deliveryDate' => $tomorrow, 'peopleCount' => 8,
+            'contactMode' => 'email', 'reason' => 'Deux invités de plus, livraison avancée à demain.',
+        ]));
+
+        $order = $this->pdo->query('SELECT status, people_count, delivery_date, total_price FROM orders WHERE id = 7')->fetch();
+        self::assertSame(['status' => 'accepted', 'people_count' => 8, 'delivery_date' => $tomorrow, 'total_price' => '200.00'], $order);
+        self::assertSame(200.0, $result['total']);
+        $history = $this->pdo->query('SELECT status, changed_by, note FROM order_status_history WHERE order_id = 7 ORDER BY id DESC LIMIT 1')->fetch();
+        self::assertSame('accepted', $history['status']);
+        self::assertSame(2, $history['changed_by']);
+        self::assertStringContainsString('Client contacté par e-mail : Deux invités de plus', $history['note']);
+        self::assertCount(1, $this->mailer->sent);
+        self::assertStringContainsString('Modification de votre commande VG-2026-0007', $this->mailer->sent[0]->subject);
+        self::assertStringContainsString('Total : 200,00 €', $this->mailer->sent[0]->text);
+    }
+
+    public function testStaffUpdateReportsOrderAndContactErrorsTogether(): void
+    {
+        $errors = $this->errorsFor(fn () => $this->orders->updateByStaff(2, 7, $this->updateData(['phone' => '12', 'reason' => ''])));
+
+        self::assertArrayHasKey('phone', $errors);
+        self::assertArrayHasKey('contactMode', $errors);
+        self::assertArrayHasKey('reason', $errors);
+    }
+
+    public function testStaffCannotUpdateAnOrderOutForDelivery(): void
+    {
+        $this->pdo->exec("UPDATE orders SET status = 'delivering' WHERE id = 7");
+
+        try {
+            $this->orders->updateByStaff(2, 7, $this->updateData(['contactMode' => 'phone', 'reason' => 'Changement d\'adresse demandé.']));
+            self::fail('HttpException 409 attendue.');
+        } catch (HttpException $exception) {
+            self::assertSame(409, $exception->status);
+        }
+    }
+
     /** @return array<string, string> */
     private function errorsFor(callable $action): array
     {

@@ -17,6 +17,9 @@ final class Auth
     public const ROLE_EMPLOYEE = 'employee';
     public const ROLE_ADMIN = 'admin';
 
+    /** Rôles qui ont accès à l'espace de gestion (l'administrateur peut tout ce que peut un employé). */
+    public const STAFF_ROLES = [self::ROLE_EMPLOYEE, self::ROLE_ADMIN];
+
     /** @var array<string, mixed>|null|false false = pas encore chargé */
     private static array|null|false $user = false;
 

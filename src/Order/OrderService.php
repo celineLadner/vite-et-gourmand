@@ -6,6 +6,7 @@ namespace App\Order;
 use App\Core\Database;
 use App\Core\Env;
 use App\Core\FrenchDate;
+use App\Core\Transaction;
 use App\Http\HttpException;
 use App\Http\ValidationException;
 use App\Mail\Mailer;
@@ -86,7 +87,7 @@ final class OrderService
             $location->distanceKm
         );
 
-        [$orderId, $orderNumber] = $this->transaction(function () use ($userId, $request, $menu, $location, $price): array {
+        [$orderId, $orderNumber] = Transaction::run($this->pdo, function () use ($userId, $request, $menu, $location, $price): array {
             // Verrou sur la ligne du menu : deux clients ne peuvent pas prendre la dernière place en même temps
             $statement = $this->pdo->prepare('SELECT stock FROM menus WHERE id = :id FOR UPDATE');
             $statement->execute(['id' => $menu['id']]);
@@ -124,26 +125,97 @@ final class OrderService
      */
     public function update(int $userId, int $orderId, array $data): array
     {
-        $order = $this->findOwnOrder($userId, $orderId);
+        $order = $this->findOrder($orderId, $userId);
         self::assertEditable($order);
 
         // Le menu ne peut pas être changé : celui de la commande remplace toute valeur envoyée
         $request = OrderRequest::fromArray(['menuId' => (int) $order['menu_id']] + $data, $this->today);
-        $menu = $this->findMenu((int) $order['menu_id'], activeOnly: false);
-        $this->checkMenuRules(
-            $menu,
+
+        return $this->applyChanges(
+            $order,
             $request,
-            checkStock: false,
             // Le délai ne s'applique qu'à une nouvelle date : changer un téléphone reste possible à l'approche de la prestation
             checkLeadTime: $request->deliveryDate->format('Y-m-d') !== $order['delivery_date'],
+            // Verrou puis nouvelle vérification : un employé a pu accepter la commande entre-temps
+            insideTransaction: fn () => self::assertEditable($this->findOrder($orderId, $userId, lock: true)),
+        )['result'];
+    }
+
+    /**
+     * Modification d'une commande par un employé, après avoir contacté le client.
+     * Le menu ne change pas ; le délai de commande n'est pas imposé (date convenue avec le client).
+     * Le motif est tracé dans l'historique et le client reçoit le nouveau récapitulatif.
+     *
+     * @param array<string, mixed> $data champs de la commande + contactMode et reason
+     * @return array{id: int, orderNumber: string, total: float}
+     * @throws HttpException 404 (commande introuvable) ou 409 (commande déjà en livraison)
+     */
+    public function updateByStaff(int $staffId, int $orderId, array $data): array
+    {
+        $order = $this->findOrder($orderId);
+        self::assertEditableByStaff($order);
+
+        // Toutes les erreurs sont renvoyées ensemble (champs de la commande et prise de contact)
+        $errors = [];
+        try {
+            $contact = StaffContact::fromArray($data);
+        } catch (ValidationException $exception) {
+            $errors = $exception->errors;
+        }
+        try {
+            $request = OrderRequest::fromArray(['menuId' => (int) $order['menu_id']] + $data, $this->today);
+        } catch (ValidationException $exception) {
+            $errors += $exception->errors;
+        }
+        if ($errors !== []) {
+            throw new ValidationException($errors);
+        }
+
+        $changes = $this->applyChanges(
+            $order,
+            $request,
+            checkLeadTime: false,
+            insideTransaction: function () use ($orderId, $staffId, $contact): void {
+                $locked = $this->findOrder($orderId, lock: true);
+                self::assertEditableByStaff($locked);
+                $this->pdo->prepare(
+                    'INSERT INTO order_status_history (order_id, status, changed_by, note) VALUES (:order_id, :status, :staff_id, :note)'
+                )->execute([
+                    'order_id' => $orderId,
+                    'status' => $locked['status'],
+                    'staff_id' => $staffId,
+                    'note' => 'Commande modifiée. ' . $contact->note(),
+                ]);
+            },
         );
+
+        $this->sendSafely(fn () => $this->templates->orderUpdatedByStaff(
+            ['email' => $request->email, 'firstName' => $request->firstName, 'lastName' => $request->lastName],
+            $order['order_number'],
+            $contact->reason,
+            $this->orderDetails($request, $changes['menu'], $changes['location'], $changes['price']),
+        ));
+
+        return $changes['result'];
+    }
+
+    /**
+     * Recalcule le prix et enregistre les nouvelles données d'une commande.
+     *
+     * @param callable(): void $insideTransaction vérifications sous verrou (et traces) avant l'écriture
+     * @return array{result: array{id: int, orderNumber: string, total: float}, menu: array<string, mixed>, location: DeliveryLocation, price: array<string, mixed>}
+     */
+    private function applyChanges(array $order, OrderRequest $request, bool $checkLeadTime, callable $insideTransaction): array
+    {
+        $orderId = (int) $order['id'];
+        $menu = $this->findMenu((int) $order['menu_id'], activeOnly: false);
+        $this->checkMenuRules($menu, $request, checkStock: false, checkLeadTime: $checkLeadTime);
 
         $location = $this->locate($request->deliveryAddress, $request->deliveryPostalCode, $request->deliveryCity);
         $price = PriceCalculator::quote((float) $menu['base_price'], (int) $menu['min_people'], $request->peopleCount, $location->inBordeaux, $location->distanceKm);
 
-        $this->transaction(function () use ($userId, $orderId, $request, $location, $price): void {
-            // Verrou puis nouvelle vérification : un employé a pu accepter la commande entre-temps
-            self::assertEditable($this->findOwnOrder($userId, $orderId, lock: true));
+        Transaction::run($this->pdo, function () use ($orderId, $request, $location, $price, $insideTransaction): void {
+            $insideTransaction();
 
             $this->pdo->prepare(
                 'UPDATE orders SET
@@ -175,7 +247,12 @@ final class OrderService
             ]);
         });
 
-        return ['id' => $orderId, 'orderNumber' => $order['order_number'], 'total' => $price['total']];
+        return [
+            'result' => ['id' => $orderId, 'orderNumber' => $order['order_number'], 'total' => $price['total']],
+            'menu' => $menu,
+            'location' => $location,
+            'price' => $price,
+        ];
     }
 
     /**
@@ -186,8 +263,8 @@ final class OrderService
      */
     public function cancel(int $userId, int $orderId): void
     {
-        $order = $this->transaction(function () use ($userId, $orderId): array {
-            $order = $this->findOwnOrder($userId, $orderId, lock: true);
+        $order = Transaction::run($this->pdo, function () use ($userId, $orderId): array {
+            $order = $this->findOrder($orderId, $userId, lock: true);
             self::assertEditable($order);
 
             $this->pdo->prepare(
@@ -206,30 +283,37 @@ final class OrderService
             return $order;
         });
 
-        try {
-            $this->mailer->send($this->templates->orderCancelled([
-                'email' => $order['customer_email'],
-                'firstName' => $order['customer_first_name'],
-                'lastName' => $order['customer_last_name'],
-            ], $order['order_number']));
-        } catch (Throwable $exception) {
-            error_log('[MAIL] ' . $exception->getMessage());
-        }
+        $this->sendSafely(fn () => $this->templates->orderCancelled([
+            'email' => $order['customer_email'],
+            'firstName' => $order['customer_first_name'],
+            'lastName' => $order['customer_last_name'],
+        ], $order['order_number']));
     }
 
-    /** @return array<string, mixed> */
-    private function findOwnOrder(int $userId, int $orderId, bool $lock = false): array
+    /**
+     * Commande à modifier. Avec $userId, seule une commande de ce client est trouvée :
+     * même réponse si elle n'existe pas ou appartient à un autre client.
+     *
+     * @return array<string, mixed>
+     */
+    private function findOrder(int $orderId, ?int $userId = null, bool $lock = false): array
     {
         $statement = $this->pdo->prepare(
             'SELECT id, order_number, menu_id, status, delivery_date,
                     customer_email, customer_first_name, customer_last_name
-             FROM orders WHERE id = :id AND user_id = :user_id' . ($lock ? ' FOR UPDATE' : '')
+             FROM orders WHERE id = :id' . ($userId === null ? '' : ' AND user_id = :user_id') . ($lock ? ' FOR UPDATE' : '')
         );
-        $statement->execute(['id' => $orderId, 'user_id' => $userId]);
+        $statement->execute(['id' => $orderId] + ($userId === null ? [] : ['user_id' => $userId]));
         $order = $statement->fetch();
 
-        // Même réponse si la commande n'existe pas ou appartient à un autre client
         return $order === false ? throw new HttpException('Cette commande est introuvable.', 404) : $order;
+    }
+
+    private static function assertEditableByStaff(array $order): void
+    {
+        if (!OrderStatus::from($order['status'])->isEditableByStaff()) {
+            throw new HttpException('Cette commande est déjà partie en livraison, terminée ou annulée : elle ne peut plus être modifiée.', 409);
+        }
     }
 
     private static function assertEditable(array $order): void
@@ -239,35 +323,6 @@ final class OrderService
                 'Cette commande a déjà été prise en charge par notre équipe : elle ne peut plus être modifiée ni annulée en ligne. Contactez-nous au 05 56 00 00 00.',
                 409
             );
-        }
-    }
-
-    /**
-     * Exécute $work dans une transaction (ou dans celle déjà ouverte, par exemple pendant les tests).
-     *
-     * @template T
-     * @param callable(): T $work
-     * @return T
-     */
-    private function transaction(callable $work): mixed
-    {
-        $ownTransaction = !$this->pdo->inTransaction();
-        if ($ownTransaction) {
-            $this->pdo->beginTransaction();
-        }
-
-        try {
-            $result = $work();
-            if ($ownTransaction) {
-                $this->pdo->commit();
-            }
-
-            return $result;
-        } catch (Throwable $exception) {
-            if ($ownTransaction && $this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-            throw $exception;
         }
     }
 
@@ -373,6 +428,21 @@ final class OrderService
 
     private function sendConfirmation(OrderRequest $request, string $orderNumber, array $menu, DeliveryLocation $location, array $price): void
     {
+        // La commande est enregistrée : un courriel qui ne part pas ne doit pas la faire échouer
+        $this->sendSafely(fn () => $this->templates->orderConfirmation(
+            ['email' => $request->email, 'firstName' => $request->firstName, 'lastName' => $request->lastName],
+            $orderNumber,
+            $this->orderDetails($request, $menu, $location, $price)
+        ));
+    }
+
+    /**
+     * Récapitulatif de la commande pour les courriels.
+     *
+     * @return list<array{string, string}>
+     */
+    private function orderDetails(OrderRequest $request, array $menu, DeliveryLocation $location, array $price): array
+    {
         $money = static fn (float $amount): string => number_format($amount, 2, ',', ' ') . ' €';
 
         $details = [
@@ -390,14 +460,15 @@ final class OrderService
             : sprintf('%s (%s km)', $money($price['deliveryFee']), number_format($location->distanceKm, 1, ',', ' '))];
         $details[] = ['Total', $money($price['total'])];
 
+        return $details;
+    }
+
+    /** Envoie un courriel sans faire échouer l'opération déjà enregistrée si l'envoi échoue. */
+    private function sendSafely(callable $buildMessage): void
+    {
         try {
-            $this->mailer->send($this->templates->orderConfirmation(
-                ['email' => $request->email, 'firstName' => $request->firstName, 'lastName' => $request->lastName],
-                $orderNumber,
-                $details
-            ));
+            $this->mailer->send($buildMessage());
         } catch (Throwable $exception) {
-            // La commande est enregistrée : un courriel qui ne part pas ne doit pas la faire échouer
             error_log('[MAIL] ' . $exception->getMessage());
         }
     }

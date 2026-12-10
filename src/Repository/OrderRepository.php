@@ -7,8 +7,9 @@ use App\Order\OrderStatus;
 use PDO;
 
 /**
- * Lecture des commandes d'un client (espace utilisateur).
- * Chaque requête filtre sur l'identifiant du client : impossible de consulter la commande d'un autre.
+ * Lecture des commandes.
+ * - Espace client : chaque requête filtre sur l'identifiant du client (impossible de consulter la commande d'un autre).
+ * - Espace employé : toutes les commandes, filtrables par statut et par client.
  */
 final class OrderRepository
 {
@@ -17,6 +18,9 @@ final class OrderRepository
         'approved' => 'Publié sur le site',
         'rejected' => 'Non publié',
     ];
+
+    /** Nombre maximal de commandes renvoyées par la recherche de l'espace employé. */
+    public const STAFF_LIST_LIMIT = 200;
 
     public function __construct(private readonly PDO $pdo)
     {
@@ -68,18 +72,137 @@ final class OrderRepository
      */
     public function findForUser(int $userId, int $orderId): ?array
     {
+        $row = $this->findRow($orderId, $userId);
+
+        return $row === null ? null : $this->detail($row);
+    }
+
+    /**
+     * Commandes pour l'espace employé : filtre par statut et recherche d'un client
+     * (nom, prénom, e-mail ou numéro de commande). Les prochaines livraisons d'abord.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listForStaff(?OrderStatus $status = null, string $search = ''): array
+    {
+        $conditions = [];
+        $params = [];
+        if ($status !== null) {
+            $conditions[] = 'o.status = :status';
+            $params['status'] = $status->value;
+        }
+        $search = trim($search);
+        if ($search !== '') {
+            // Les caractères spéciaux de LIKE saisis par l'employé sont recherchés tels quels
+            // (requêtes préparées natives : un marqueur nommé ne peut servir qu'une fois)
+            $pattern = '%' . addcslashes($search, '%_\\') . '%';
+            $params += ['search1' => $pattern, 'search2' => $pattern, 'search3' => $pattern, 'search4' => $pattern];
+            $conditions[] = "(o.order_number LIKE :search1 OR o.customer_email LIKE :search2
+                OR CONCAT(o.customer_first_name, ' ', o.customer_last_name) LIKE :search3
+                OR CONCAT(o.customer_last_name, ' ', o.customer_first_name) LIKE :search4)";
+        }
+
+        $statement = $this->pdo->prepare(
+            'SELECT o.id, o.order_number, o.status, o.delivery_date, o.delivery_time, o.delivery_city, o.people_count,
+                    o.total_price, o.created_at, o.customer_first_name, o.customer_last_name, o.customer_email,
+                    o.customer_phone, m.title AS menu_title
+             FROM orders o
+             JOIN menus m ON m.id = o.menu_id'
+            . ($conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions)) . "
+             ORDER BY FIELD(o.status, 'completed', 'cancelled'), o.delivery_date, o.delivery_time, o.id
+             LIMIT " . self::STAFF_LIST_LIMIT
+        );
+        $statement->execute($params);
+
+        return array_map(static function (array $row): array {
+            $status = OrderStatus::from($row['status']);
+
+            return [
+                'id' => (int) $row['id'],
+                'orderNumber' => $row['order_number'],
+                'status' => $status->value,
+                'statusLabel' => $status->label(),
+                'menuTitle' => $row['menu_title'],
+                'customer' => [
+                    'firstName' => $row['customer_first_name'],
+                    'lastName' => $row['customer_last_name'],
+                    'email' => $row['customer_email'],
+                    'phone' => $row['customer_phone'],
+                ],
+                'deliveryDate' => $row['delivery_date'],
+                'deliveryTime' => substr($row['delivery_time'], 0, 5),
+                'deliveryCity' => $row['delivery_city'],
+                'peopleCount' => (int) $row['people_count'],
+                'total' => (float) $row['total_price'],
+                'createdAt' => $row['created_at'],
+            ];
+        }, $statement->fetchAll());
+    }
+
+    /**
+     * Nombre de commandes par statut (tous les statuts, même à zéro).
+     *
+     * @return array<string, int>
+     */
+    public function countByStatus(): array
+    {
+        $counts = array_fill_keys(array_map(static fn (OrderStatus $status): string => $status->value, OrderStatus::cases()), 0);
+        foreach ($this->pdo->query('SELECT status, COUNT(*) AS total FROM orders GROUP BY status') as $row) {
+            $counts[$row['status']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Détail d'une commande pour l'espace employé : en plus du détail client,
+     * l'auteur de chaque changement d'état, le mode de contact d'une annulation
+     * et les actions possibles.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findForStaff(int $orderId): ?array
+    {
+        $row = $this->findRow($orderId);
+        if ($row === null) {
+            return null;
+        }
+
+        $status = OrderStatus::from($row['status']);
+        $order = $this->detail($row, withAuthors: true);
+        unset($order['canEdit'], $order['canReview']);
+
+        return $order + [
+            'cancellationContact' => $row['cancellation_contact'],
+            'nextStatuses' => array_map(static fn (OrderStatus $next): array => [
+                'status' => $next->value,
+                'label' => $next->label(),
+                'action' => $next->actionLabel(),
+            ], $status->nextStatuses()),
+            'canStaffEdit' => $status->isEditableByStaff(),
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function findRow(int $orderId, ?int $userId = null): ?array
+    {
         $statement = $this->pdo->prepare(
             'SELECT o.*, m.title AS menu_title, m.slug AS menu_slug, m.min_people AS menu_min_people,
                     m.base_price AS menu_base_price, m.lead_days AS menu_lead_days
              FROM orders o
              JOIN menus m ON m.id = o.menu_id
-             WHERE o.id = :id AND o.user_id = :user_id'
+             WHERE o.id = :id' . ($userId === null ? '' : ' AND o.user_id = :user_id')
         );
-        $statement->execute(['id' => $orderId, 'user_id' => $userId]);
+        $statement->execute(['id' => $orderId] + ($userId === null ? [] : ['user_id' => $userId]));
         $row = $statement->fetch();
-        if ($row === false) {
-            return null;
-        }
+
+        return $row === false ? null : $row;
+    }
+
+    /** @return array<string, mixed> */
+    private function detail(array $row, bool $withAuthors = false): array
+    {
+        $orderId = (int) $row['id'];
 
         $status = OrderStatus::from($row['status']);
         $review = $this->review($orderId);
@@ -122,18 +245,26 @@ final class OrderRepository
             ],
             'equipmentLoan' => (bool) $row['equipment_loan'],
             'cancellationReason' => $row['cancellation_reason'],
-            'history' => $this->history($orderId),
+            'history' => $this->history($orderId, $withAuthors),
             'review' => $review,
             'canEdit' => $status->isEditableByCustomer(),
             'canReview' => $status->allowsReview() && $review === null,
         ];
     }
 
-    /** @return list<array{status: string, label: string, changedAt: string, note: ?string}> */
-    private function history(int $orderId): array
+    /**
+     * Historique des états. L'auteur de chaque changement n'est donné qu'à l'équipe.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function history(int $orderId, bool $withAuthors): array
     {
         $statement = $this->pdo->prepare(
-            'SELECT status, changed_at, note FROM order_status_history WHERE order_id = :id ORDER BY changed_at, id'
+            "SELECT h.status, h.changed_at, h.note, CONCAT(u.first_name, ' ', u.last_name) AS author
+             FROM order_status_history h
+             LEFT JOIN users u ON u.id = h.changed_by
+             WHERE h.order_id = :id
+             ORDER BY h.changed_at, h.id"
         );
         $statement->execute(['id' => $orderId]);
 
@@ -142,7 +273,7 @@ final class OrderRepository
             'label' => OrderStatus::from($row['status'])->label(),
             'changedAt' => $row['changed_at'],
             'note' => $row['note'],
-        ], $statement->fetchAll());
+        ] + ($withAuthors ? ['author' => $row['author']] : []), $statement->fetchAll());
     }
 
     /** @return array{rating: int, comment: string, status: string, statusLabel: string, createdAt: string}|null */
