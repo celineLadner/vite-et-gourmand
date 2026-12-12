@@ -22,6 +22,8 @@ import { staffMenusPage, staffMenuFormPage } from "./pages/staff/menus.js";
 import { staffDishesPage, staffDishFormPage } from "./pages/staff/dishes.js";
 import { staffHoursPage } from "./pages/staff/hours.js";
 import { staffReviewsPage } from "./pages/staff/reviews.js";
+import { adminEmployeesPage } from "./pages/admin/employees.js";
+import { adminStatsPage } from "./pages/admin/stats.js";
 import { notFoundPage } from "./pages/not-found.js";
 
 addRoute("/", homePage);
@@ -47,6 +49,9 @@ addRoute("/gestion/plats/nouveau", staffDishFormPage);
 addRoute("/gestion/plats/:id", staffDishFormPage);
 addRoute("/gestion/horaires", staffHoursPage);
 addRoute("/gestion/avis", staffReviewsPage);
+// Espace administrateur
+addRoute("/administration/statistiques", adminStatsPage);
+addRoute("/administration/employes", adminEmployeesPage);
 addRoute("/commande", orderPage);
 addRoute("/commande/:slug", orderPage);
 addRoute("/mentions-legales", legalNoticePage);
