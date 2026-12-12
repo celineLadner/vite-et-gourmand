@@ -39,6 +39,8 @@
   --color-accent-text: #a8532a;   /* texte orange accessible */
   --color-accent-button: #b35a2e; /* fond de bouton (texte blanc 4,75:1) */
   --color-accent-pale: #f7e8dd;
+  --color-accent-strong: #93471f; /* texte orange sur fond orange pâle (5,55:1) */
+  --color-field-border: #7d847b;  /* contour des champs (3,85:1 sur blanc, RGAA 3.3) */
   --color-line: #e3dfd4;
   --color-danger: #a32d2d;
   --color-success: #2f6b3f;
