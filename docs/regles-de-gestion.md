@@ -123,3 +123,67 @@ Avant de valider, le client doit cocher la case confirmant qu'il a lu les condit
 - Le client modifie ses nom, prénom, téléphone, e-mail et adresse. L'e-mail doit rester unique.
 - Les nouvelles informations préremplissent les prochaines commandes. Les commandes déjà passées gardent les coordonnées d'origine.
 - Le changement de mot de passe exige le mot de passe actuel et respecte la même politique qu'à l'inscription. L'identifiant de session est renouvelé après le changement.
+
+## Espace employé
+
+Accessible aux employés et à l'administrateur (l'administrateur peut tout ce que peut un employé). « Mon espace » affiche les outils de gestion et le nombre de commandes à valider et d'avis à modérer.
+
+### Commandes
+
+- **Filtres** : par statut et par client (nom, prénom, e-mail ou numéro de commande). La liste se met à jour pendant la saisie, sans rechargement. Les commandes à traiter apparaissent en premier, par date de livraison ; les commandes terminées et annulées ensuite.
+- **Cycle de vie** : chaque commande avance d'un état à la fois, sans saut d'étape. L'employé peut joindre une note, visible par le client dans son suivi.
+
+| État actuel | État suivant possible |
+|---|---|
+| En attente de validation | Acceptée |
+| Acceptée | En préparation |
+| En préparation | En cours de livraison |
+| En cours de livraison | Livrée |
+| Livrée | En attente du retour de matériel (si du matériel a été prêté) ou Terminée |
+| En attente du retour de matériel | Terminée (matériel restitué) |
+
+- **Courriels automatiques** :
+  - « en attente du retour de matériel » : le client est prévenu qu'il doit restituer le matériel sous **10 jours ouvrés**, sinon **600 €** de frais lui seront facturés (conditions générales de vente) ;
+  - « terminée » : le client est invité à donner son avis depuis sa commande.
+- Chaque changement est daté dans l'historique, avec son auteur. Le client voit les dates et les notes, mais pas le nom de l'employé.
+- Si deux employés agissent en même temps sur une commande, le second reçoit un message lui demandant de recharger la page (le statut est revérifié sous verrou).
+
+### Modification et annulation par l'équipe
+
+- Possibles uniquement **après avoir contacté le client** : l'employé indique le **mode de contact** (téléphone ou e-mail) et le **motif** (10 à 500 caractères).
+- Possibles tant que la commande n'est **pas partie en livraison** (en attente, acceptée ou en préparation) *(interprétation)*.
+- **Modification** : tout est modifiable sauf le menu. Le délai de commande du menu n'est pas imposé, puisque la date a été convenue avec le client. Le prix et la distance sont recalculés. Le motif est tracé dans l'historique et le client reçoit le nouveau récapitulatif par e-mail.
+- **Annulation** : le motif et le mode de contact sont enregistrés, le menu redevient disponible (stock + 1) et le client reçoit le motif par e-mail.
+
+### Menus
+
+- Un menu a un titre, une description, un thème, un régime, un nombre minimum de personnes, un prix pour ce nombre, un stock, un délai de commande, des conditions et une galerie de photos.
+- Il propose **au moins une entrée, un plat et un dessert** *(interprétation)*. Un même plat peut figurer dans plusieurs menus.
+- L'adresse de la fiche (`#/menu/<identifiant>`) est créée à partir du titre et **ne change plus** ensuite, pour que les liens déjà partagés restent valables.
+- Un menu peut être **retiré de la carte** : il n'est plus visible ni commandable, mais reste dans l'espace de gestion.
+- Un menu **déjà commandé ne peut pas être supprimé** : il est conservé pour l'historique des commandes et les statistiques. Un menu jamais commandé peut être supprimé.
+- Modifier le prix ou le nombre minimum ne change pas les commandes déjà passées : leurs prix ont été enregistrés au moment de la commande.
+
+### Photos
+
+- 1 à 8 photos par menu ; la première est la photo principale, affichée sur la carte.
+- Chaque photo a une **description** (5 à 255 caractères), lue aux personnes aveugles ou malvoyantes.
+- Formats JPEG, PNG ou WebP, 3 Mo au maximum. Le type est vérifié à partir du contenu du fichier ; le fichier est renommé avec un nom aléatoire et le dossier `public/uploads/` n'exécute aucun script.
+- Une photo retirée d'un menu est supprimée du serveur si plus aucun menu ne l'utilise.
+
+### Plats
+
+- Un plat a un nom (unique), une description facultative, une catégorie (entrée, plat ou dessert) et ses allergènes, choisis parmi les 14 allergènes réglementaires.
+- Modifier un plat modifie tous les menus qui le proposent.
+- Un plat **encore proposé dans un menu ne peut pas être supprimé** : il faut d'abord le retirer des menus concernés.
+
+### Horaires
+
+- Pour chaque jour : fermé, ou ouvert avec une heure d'ouverture antérieure à l'heure de fermeture.
+- Les horaires sont affichés dans le pied de page de toutes les pages.
+
+### Avis
+
+- L'employé **valide** un avis pour le publier sur la page d'accueil, ou le **refuse**.
+- Une décision peut être revue : un avis publié peut être retiré du site.
+- L'équipe voit le nom complet du client et la commande concernée ; sur le site, seuls le prénom et l'initiale du nom sont publiés.

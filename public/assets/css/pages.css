@@ -1153,3 +1153,268 @@
     grid-template-columns: 1.4fr 1fr;
   }
 }
+
+/* ---- Espace de gestion (employé, administrateur) ---- */
+.staff-tools {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .staff-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.staff-counter {
+  padding: .2rem .7rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-accent-button);
+  border-radius: 999px;
+}
+
+.staff-filters {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.staff-filters .field {
+  margin-bottom: 0;
+}
+
+@media (min-width: 760px) {
+  .staff-filters {
+    grid-template-columns: 1fr 2fr auto;
+  }
+}
+
+.results-count {
+  margin: 0 0 var(--space-3);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.filter-tab {
+  padding: .5rem 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-green-dark);
+  border: 2px solid var(--color-green);
+  border-radius: 999px;
+}
+
+.filter-tab[aria-current] {
+  color: #fff;
+  background: var(--color-green);
+}
+
+/* Formulaires de gestion */
+.staff-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.staff-form.auth-card {
+  max-width: 760px;
+}
+
+.staff-fieldset {
+  padding: var(--space-4);
+}
+
+.staff-fieldset > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+}
+
+.staff-fieldset > legend + * {
+  clear: both;
+}
+
+.staff-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.dish-columns {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .dish-columns {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.dish-column {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.dish-column-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-accent-text);
+}
+
+.gallery-editor {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-item {
+  display: grid;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.gallery-item img {
+  width: 160px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.gallery-item .field {
+  margin-bottom: 0;
+}
+
+.gallery-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+@media (min-width: 760px) {
+  .gallery-item {
+    grid-template-columns: 160px 1fr auto;
+  }
+}
+
+.upload-field input[type="file"] {
+  min-height: 0;
+  padding: .5rem;
+}
+
+/* Plats */
+.dish-admin-group + .dish-admin-group {
+  margin-top: var(--space-5);
+}
+
+.dish-admin-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dish-admin-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.dish-admin-item h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.1rem;
+}
+
+.dish-admin-item p {
+  margin: 0 0 var(--space-1);
+}
+
+/* Horaires */
+.hours-form {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 760px;
+}
+
+.hours-day {
+  display: grid;
+  gap: var(--space-2) var(--space-3);
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.hours-day legend {
+  float: left;
+  margin: 0;
+  padding-top: .7rem;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+}
+
+.hours-day .field {
+  margin-bottom: 0;
+}
+
+.hours-day .field-checkbox {
+  margin-top: .7rem;
+}
+
+@media (min-width: 640px) {
+  .hours-day {
+    grid-template-columns: 7rem 6rem 1fr 1fr;
+  }
+}
+
+/* Avis à modérer */
+.review-admin-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-admin p {
+  margin: 0 0 var(--space-2);
+}
+
+.review-admin-header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
+}

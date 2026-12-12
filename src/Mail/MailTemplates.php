@@ -12,6 +12,10 @@ final class MailTemplates
     /** Rappel ajouté à chaque courriel : le site est une démonstration (projet de formation). */
     public const DEMO_NOTICE = 'Site de démonstration : Vite & Gourmand est une entreprise fictive (projet de formation). Aucune commande ne sera livrée ni facturée.';
 
+    /** Restitution du matériel prêté (cahier des charges et conditions générales de vente). */
+    public const EQUIPMENT_RETURN_DAYS = 10;
+    public const EQUIPMENT_FEE = 600;
+
     public function __construct(private readonly string $appUrl)
     {
     }
@@ -92,6 +96,95 @@ final class MailTemplates
                 'Nous espérons vous régaler une prochaine fois !',
             ],
             ['label' => 'Découvrir nos menus', 'url' => $this->url('/menus')],
+            ['À très bientôt,', 'Julie et José, Vite & Gourmand'],
+        );
+    }
+
+    /**
+     * Commande modifiée par l'équipe après avoir contacté le client : motif et nouveau récapitulatif.
+     *
+     * @param array{email: string, firstName: string, lastName: string} $customer
+     * @param list<array{string, string}> $details
+     */
+    public function orderUpdatedByStaff(array $customer, string $orderNumber, string $reason, array $details): Message
+    {
+        return $this->message(
+            $customer,
+            "Modification de votre commande $orderNumber",
+            [
+                sprintf('Bonjour %s,', $customer['firstName']),
+                "Suite à notre échange, nous avons modifié votre commande $orderNumber.",
+                "Motif : $reason",
+                'Voici le nouveau récapitulatif :',
+            ],
+            ['label' => 'Voir ma commande', 'url' => $this->url('/mon-espace')],
+            ['À très bientôt,', 'Julie et José, Vite & Gourmand'],
+            $details,
+        );
+    }
+
+    /**
+     * Commande annulée par l'équipe après avoir contacté le client.
+     *
+     * @param array{email: string, firstName: string, lastName: string} $customer
+     */
+    public function orderCancelledByStaff(array $customer, string $orderNumber, string $reason): Message
+    {
+        return $this->message(
+            $customer,
+            "Annulation de votre commande $orderNumber",
+            [
+                sprintf('Bonjour %s,', $customer['firstName']),
+                "Suite à notre échange, votre commande $orderNumber a été annulée. Aucun montant ne vous sera demandé.",
+                "Motif : $reason",
+                'Nous espérons vous régaler une prochaine fois !',
+            ],
+            ['label' => 'Découvrir nos menus', 'url' => $this->url('/menus')],
+            ['À très bientôt,', 'Julie et José, Vite & Gourmand'],
+        );
+    }
+
+    /**
+     * Matériel prêté à restituer : 10 jours ouvrés, sinon 600 € de frais (conditions générales de vente).
+     *
+     * @param array{email: string, firstName: string, lastName: string} $customer
+     */
+    public function equipmentReturn(array $customer, string $orderNumber): Message
+    {
+        return $this->message(
+            $customer,
+            "Restitution du matériel prêté (commande $orderNumber)",
+            [
+                sprintf('Bonjour %s,', $customer['firstName']),
+                "Votre commande $orderNumber a été livrée avec du matériel prêté par nos soins.",
+                sprintf(
+                    'Merci de nous contacter pour organiser sa restitution. Si le matériel n\'est pas restitué sous %d jours ouvrés, des frais de %d € vous seront facturés, comme le prévoient nos conditions générales de vente.',
+                    self::EQUIPMENT_RETURN_DAYS,
+                    self::EQUIPMENT_FEE
+                ),
+                'Pour convenir d\'un rendez-vous : 05 56 00 00 00 ou contact@vite-gourmand.test.',
+            ],
+            ['label' => 'Lire les conditions générales de vente', 'url' => $this->url('/cgv')],
+            ['Merci de votre confiance,', 'Julie et José, Vite & Gourmand'],
+        );
+    }
+
+    /**
+     * Commande terminée : invitation à donner son avis depuis la commande.
+     *
+     * @param array{email: string, firstName: string, lastName: string} $customer
+     */
+    public function reviewInvitation(array $customer, string $orderNumber, int $orderId): Message
+    {
+        return $this->message(
+            $customer,
+            "Votre avis sur la commande $orderNumber",
+            [
+                sprintf('Bonjour %s,', $customer['firstName']),
+                "Votre commande $orderNumber est terminée. Merci de nous avoir fait confiance !",
+                'Connectez-vous à votre espace pour donner votre avis : une note de 1 à 5 et quelques mots sur la prestation. Votre retour nous aide à progresser et guide nos futurs clients.',
+            ],
+            ['label' => 'Donner mon avis', 'url' => $this->url('/mon-espace/commande/' . $orderId)],
             ['À très bientôt,', 'Julie et José, Vite & Gourmand'],
         );
     }

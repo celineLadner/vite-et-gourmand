@@ -8,6 +8,7 @@ import { escapeHtml } from "../utils.js";
 const PARENTS = {
   "/menu": "/menus",
   "/commande": "/menus",
+  "/gestion": "/mon-espace",
   "/inscription": "/connexion",
   "/mot-de-passe-oublie": "/connexion",
   "/reinitialiser-mot-de-passe": "/connexion",

@@ -144,5 +144,37 @@ Compte de test : Thomas (`thomas.martin@exemple.test`).
 | U13 | Mettre l'e-mail de Marie | « Cette adresse e-mail est déjà utilisée par un autre compte. » |
 | U14 | Changer le mot de passe avec un mot de passe actuel faux | « Le mot de passe actuel est incorrect. » |
 
+### Espace employé
+
+Compte de test : Julie (`julie@vite-gourmand.test`).
+
+| N° | Action | Résultat attendu |
+|---|---|---|
+| E1 | « Mon espace » | 5 outils de gestion ; « 1 à valider » sur Commandes et « 1 à modérer » sur Avis clients |
+| E2 | Commandes : statut « Terminée », puis client « dupont » | 5 puis 2 commandes, sans rechargement ; les filtres apparaissent dans l'adresse |
+| E3 | « Effacer les filtres » | Les 10 commandes, celles à traiter en premier |
+| E4 | VG-2026-0008 : ajouter une note puis « Accepter la commande » | Statut « Acceptée » ; dans l'historique : date, « par Julie Bernard » et la note |
+| E5 | Connecté en Thomas : suivi de VG-2026-0008 | Étape « Acceptée » avec la note, sans le nom de l'employée |
+| E6 | VG-2026-0007 : « Annuler la commande », puis « Confirmer » sans rien remplir | Erreurs sous le mode de contact et le motif, focus sur le mode de contact |
+| E7 | Choisir « Par téléphone », écrire un motif, confirmer | Statut « Annulée », motif affiché ; e-mail avec le motif dans Mailpit |
+| E8 | VG-2026-0006 : « Modifier la commande » | Formulaire prérempli, délai du menu non imposé, pas de case CGV, étape 5 « Contact avec le client » |
+| E9 | Passer à 20 personnes, mode « Par e-mail », motif, enregistrer | Retour au détail, total recalculé ; e-mail « Modification de votre commande » dans Mailpit |
+| E10 | VG-2026-0005 (matériel prêté) : « Terminer la commande » | Statut « Terminée » ; e-mail « Votre avis sur la commande » avec le lien vers la commande |
+| E11 | VG-2026-0006 : « Partir en livraison », « Marquer comme livrée », puis « Matériel prêté : attendre son retour » | Une seule étape à la fois ; e-mail rappelant les 10 jours ouvrés et les 600 € |
+| E12 | Plats : « Nouveau plat » sans rien remplir, puis nom, catégorie et allergène | Erreurs, puis plat créé, « Proposé dans aucun menu », bouton « Supprimer » |
+| E13 | Plats : bouton « Supprimer » d'un plat utilisé | Absent : le plat est dans un menu |
+| E14 | Menus : « Nouveau menu », envoyer sans rien remplir | 11 erreurs, focus sur le titre |
+| E15 | Ajouter un faux fichier image (texte renommé en `.png`) | « Seules les images JPEG, PNG ou WebP sont acceptées. » |
+| E16 | Ajouter une vraie photo, ne pas la décrire, envoyer | Erreur sur la description de la photo, focus dessus |
+| E17 | Compléter (entrée, plat, dessert cochés, photo décrite) et créer | Menu dans la liste ; « Voir » ouvre sa fiche publique avec la photo |
+| E18 | « Supprimer » ce nouveau menu, puis « Oui, supprimer » | Menu supprimé (le bouton est absent pour les menus déjà commandés) |
+| E19 | Modifier « Le Réveillon bordelais » : décocher « Proposé sur la carte » | Le menu disparaît de la carte publique, reste dans la gestion avec « Retiré de la carte » |
+| E20 | Horaires : mardi 18:00 – 09:00 | « L'heure de fermeture doit être après l'heure d'ouverture. » |
+| E21 | Mardi 08:30 – 18:00, samedi « Fermé », enregistrer | « Les horaires ont été enregistrés. » ; pied de page mis à jour aussitôt |
+| E22 | Avis clients : « Valider et publier » l'avis de Marie | « Aucun avis en attente » ; l'avis apparaît sur la page d'accueil |
+| E23 | Onglet « Publiés » : « Retirer du site » | L'avis passe dans « Refusés » et disparaît de l'accueil |
+| E24 | Connecté en Thomas : ouvrir `#/gestion/commandes` | Redirection vers « Mon espace » (l'API répond 403) |
+| E25 | Mobile (375 px) : commandes, formulaire de menu, horaires | Aucun défilement horizontal de la page ; le tableau défile dans son cadre |
+
 <!-- Les parcours fonctionnels (visiteur, utilisateur, employé, administrateur)
      sont ajoutés au fil des fonctionnalités. -->

@@ -71,4 +71,34 @@ final class ReviewService
             throw $exception;
         }
     }
+
+    /**
+     * Validation ou refus d'un avis par un employé. Seuls les avis validés sont publiés.
+     * Une décision peut être revue (par exemple, retirer de la page d'accueil un avis déjà publié).
+     *
+     * @param array<string, mixed> $data corps JSON : reviewId, decision (approve|reject)
+     * @return 'approved'|'rejected'
+     * @throws HttpException 404 (avis introuvable) ou 422 (décision inconnue)
+     */
+    public function moderate(int $staffId, array $data): string
+    {
+        $status = match ($data['decision'] ?? null) {
+            'approve' => 'approved',
+            'reject' => 'rejected',
+            default => throw new HttpException('Choisissez de valider ou de refuser l\'avis.', 422),
+        };
+        $reviewId = filter_var($data['reviewId'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        $exists = $this->pdo->prepare('SELECT 1 FROM reviews WHERE id = :id');
+        $exists->execute(['id' => $reviewId === false ? 0 : $reviewId]);
+        if ($exists->fetchColumn() === false) {
+            throw new HttpException('Cet avis est introuvable.', 404);
+        }
+
+        $this->pdo->prepare(
+            'UPDATE reviews SET status = :status, moderated_by = :staff_id, moderated_at = NOW() WHERE id = :id'
+        )->execute(['status' => $status, 'staff_id' => $staffId, 'id' => $reviewId]);
+
+        return $status;
+    }
 }

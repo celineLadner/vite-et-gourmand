@@ -1,7 +1,7 @@
 /**
  * Client de l'API PHP : requêtes JSON vers /api/*.php.
  *
- * Les requêtes qui modifient des données (POST, PUT, DELETE) joignent le jeton anti-CSRF
+ * Les requêtes qui modifient des données (POST, PUT, DELETE, envoi de fichier) joignent le jeton anti-CSRF
  * de la session dans l'en-tête X-CSRF-Token.
  */
 
@@ -37,7 +37,10 @@ async function request(method, endpoint, body, { signal, retried = false } = {})
   if (method !== "GET" && csrfToken) {
     options.headers["X-CSRF-Token"] = csrfToken;
   }
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    // Envoi de fichier : le navigateur fixe lui-même l'en-tête multipart/form-data
+    options.body = body;
+  } else if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
@@ -71,4 +74,6 @@ export const api = {
   post: (endpoint, body) => request("POST", endpoint, body),
   put: (endpoint, body) => request("PUT", endpoint, body),
   delete: (endpoint, body) => request("DELETE", endpoint, body),
+  /** Envoi d'un fichier : formData contient le fichier (ex. formData.append("image", file)). */
+  upload: (endpoint, formData) => request("POST", endpoint, formData),
 };

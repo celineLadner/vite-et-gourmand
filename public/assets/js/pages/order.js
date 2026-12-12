@@ -8,12 +8,16 @@
  *  4. nombre de personnes, avec le prix mis à jour en direct.
  * Le détail du prix (menu, remise, livraison) est visible avant validation.
  * Le serveur recalcule tout : les montants affichés ici ne servent qu'à informer le client.
+ *
+ * Le même formulaire sert à l'équipe pour modifier une commande après avoir contacté le client
+ * (voir pages/staff/orders.js) : le délai du menu n'est alors pas imposé et le motif est demandé.
  */
 import { api, ApiError } from "../api.js";
 import { currentUser } from "../session.js";
 import { navigate } from "../router.js";
 import { renderField, formValues, showFieldErrors, clearFieldErrors, showFormMessage, whileSubmitting } from "../components/forms.js";
 import { showToast } from "../components/toast.js";
+import { renderContactFields, contactErrors } from "../components/staff-contact.js";
 import { escapeHtml, formatPrice, renderStatus } from "../utils.js";
 
 /** Règles de prix identiques à src/Order/PriceCalculator.php (calcul en centimes). */
@@ -57,7 +61,7 @@ function formatKm(km) {
   return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(km)} km`;
 }
 
-function renderHero({ breadcrumb, title, intro }) {
+export function renderHero({ breadcrumb, title, intro }) {
   return `
     <section class="page-hero page-hero-compact">
       <div class="container">
@@ -75,9 +79,10 @@ function renderHero({ breadcrumb, title, intro }) {
 
 /**
  * Formulaire de commande.
- * values : valeurs initiales des champs ; menu (modification) : menu imposé, non modifiable.
+ * values : valeurs initiales des champs ; menu (modification) : menu imposé, non modifiable ;
+ * staff : modification par l'équipe (coordonnées du client, prise de contact obligatoire).
  */
-function renderForm(values, { menu = null } = {}) {
+export function renderForm(values, { menu = null, staff = false } = {}) {
   const editing = menu !== null;
 
   return `
@@ -87,7 +92,7 @@ function renderForm(values, { menu = null } = {}) {
         <p class="field-help">Tous les champs marqués d'un astérisque (<span aria-hidden="true">*</span><span class="visually-hidden">étoile</span>) sont obligatoires.</p>
 
         <fieldset class="order-step">
-          <legend><span class="step-number" aria-hidden="true">1</span> Vos coordonnées</legend>
+          <legend><span class="step-number" aria-hidden="true">1</span> ${staff ? "Coordonnées du client" : "Vos coordonnées"}</legend>
           <div class="field-row">
             ${renderField("lastName", "Nom", { autocomplete: "family-name", maxlength: 100, value: values.lastName })}
             ${renderField("firstName", "Prénom", { autocomplete: "given-name", maxlength: 100, value: values.firstName })}
@@ -122,7 +127,9 @@ function renderForm(values, { menu = null } = {}) {
           <legend><span class="step-number" aria-hidden="true">3</span> Votre menu</legend>
           ${editing
             ? `<p class="order-fixed-menu"><strong>${escapeHtml(menu.title)}</strong> : ${formatPrice(menu.price)} pour ${menu.minPeople} personnes</p>
-               <p class="field-help">Le menu d'une commande ne peut pas être changé. Pour un autre menu, annulez cette commande puis passez-en une nouvelle.</p>`
+               <p class="field-help">${staff
+                 ? "Le menu d'une commande ne peut pas être changé."
+                 : "Le menu d'une commande ne peut pas être changé. Pour un autre menu, annulez cette commande puis passez-en une nouvelle."}</p>`
             : `<div class="field">
                  <label for="field-menuId">Menu <span class="required" aria-hidden="true">*</span></label>
                  <select id="field-menuId" name="menuId" required aria-describedby="field-menuId-error">
@@ -137,20 +144,30 @@ function renderForm(values, { menu = null } = {}) {
           <legend><span class="step-number" aria-hidden="true">4</span> Nombre de personnes</legend>
           ${renderField("peopleCount", "Nombre de personnes", { type: "number", inputmode: "numeric", help: "Choisissez d'abord un menu.", value: values.peopleCount ? String(values.peopleCount) : "" })}
         </fieldset>
+
+        ${staff ? `
+          <fieldset class="order-step">
+            <legend><span class="step-number" aria-hidden="true">5</span> Contact avec le client</legend>
+            <p class="field-help">Une commande ne peut être modifiée qu'après avoir contacté le client.</p>
+            ${renderContactFields({ reasonLabel: "Motif de la modification" })}
+          </fieldset>` : ""}
       </div>
 
       <aside class="order-summary" aria-labelledby="summary-title">
         <h2 id="summary-title">Récapitulatif</h2>
         <div id="order-summary-content">${renderStatus("Choisissez un menu pour voir le prix.")}</div>
-        <div class="field field-checkbox">
-          <input id="field-acceptTerms" name="acceptTerms" type="checkbox" required aria-describedby="field-acceptTerms-error">
-          <label for="field-acceptTerms">J'ai lu les conditions du menu et j'accepte les <a href="#/cgv" target="_blank" rel="noopener">conditions générales de vente</a> <span class="required" aria-hidden="true">*</span></label>
-          <p class="field-error" id="field-acceptTerms-error"></p>
-        </div>
+        ${staff ? "" : `
+          <div class="field field-checkbox">
+            <input id="field-acceptTerms" name="acceptTerms" type="checkbox" required aria-describedby="field-acceptTerms-error">
+            <label for="field-acceptTerms">J'ai lu les conditions du menu et j'accepte les <a href="#/cgv" target="_blank" rel="noopener">conditions générales de vente</a> <span class="required" aria-hidden="true">*</span></label>
+            <p class="field-error" id="field-acceptTerms-error"></p>
+          </div>`}
         <button class="button button-accent button-large order-submit" type="submit">${editing ? "Enregistrer les modifications" : "Valider ma commande"}</button>
-        <p class="field-help">${editing
-          ? "Le prix est recalculé selon vos modifications."
-          : "Vous pourrez modifier ou annuler votre commande depuis votre espace tant qu'elle n'a pas été acceptée par notre équipe."}</p>
+        <p class="field-help">${staff
+          ? "Le prix est recalculé. Le client reçoit le nouveau récapitulatif et le motif par e-mail."
+          : editing
+            ? "Le prix est recalculé selon vos modifications."
+            : "Vous pourrez modifier ou annuler votre commande depuis votre espace tant qu'elle n'a pas été acceptée par notre équipe."}</p>
       </aside>
     </form>`;
 }
@@ -162,9 +179,10 @@ function renderForm(values, { menu = null } = {}) {
  *   slug        : menu à présélectionner (création)
  *   fixedMenu   : menu imposé (modification)
  *   originalDate: date initiale de la commande (le délai ne s'applique qu'à une nouvelle date)
+ *   staff       : modification par l'équipe (délai non imposé, prise de contact vérifiée)
  *   submit      : fonction d'envoi (payload) => Promise
  */
-async function setupForm(root, { slug = null, fixedMenu = null, originalDate = null, submit }) {
+export async function setupForm(root, { slug = null, fixedMenu = null, originalDate = null, staff = false, submit }) {
   const form = root.querySelector("#order-form");
   const message = root.querySelector("#order-message");
   const summary = root.querySelector("#order-summary-content");
@@ -255,16 +273,19 @@ async function setupForm(root, { slug = null, fixedMenu = null, originalDate = n
     }
 
     const leadDays = detail?.leadDays ?? menu.leadDays ?? 1;
-    state.minDate = earliestDate(leadDays);
+    // L'équipe fixe la date avec le client : seule une date future est exigée
+    state.minDate = earliestDate(staff ? 1 : leadDays);
     date.min = originalDate && originalDate < state.minDate ? originalDate : state.minDate;
     if (date.value && date.value < state.minDate && date.value !== originalDate) date.value = "";
-    form.querySelector("#field-deliveryDate-help").textContent = `À partir du ${formatLongDate(state.minDate)}`;
+    form.querySelector("#field-deliveryDate-help").textContent = staff
+      ? `Délai du menu (${leadDays} jours) non imposé : date convenue avec le client`
+      : `À partir du ${formatLongDate(state.minDate)}`;
 
     conditions.innerHTML = `
       <section class="conditions" aria-labelledby="order-conditions-title">
         <h3 id="order-conditions-title"><span aria-hidden="true">⚠</span> Conditions de ce menu</h3>
         <p><strong>Délai : commande au minimum ${leadDays} jours avant la prestation,
-          soit une livraison à partir du ${formatLongDate(state.minDate)}.</strong></p>
+          soit une livraison à partir du ${formatLongDate(earliestDate(leadDays))}.</strong></p>
         ${detail ? `<p>${escapeHtml(detail.conditions)}</p>` : ""}
       </section>`;
   };
@@ -366,10 +387,10 @@ async function setupForm(root, { slug = null, fixedMenu = null, originalDate = n
     if (state.menu && (!Number.isInteger(count) || count < state.menu.minPeople)) {
       errors.peopleCount = `Ce menu se commande pour ${state.menu.minPeople} personnes minimum.`;
     }
-    if (!form.elements.acceptTerms.checked) {
+    if (form.elements.acceptTerms && !form.elements.acceptTerms.checked) {
       errors.acceptTerms = "Merci de confirmer avoir lu les conditions du menu et les conditions générales de vente.";
     }
-    return errors;
+    return staff ? { ...errors, ...contactErrors(values) } : errors;
   };
 
   form.addEventListener("submit", async (event) => {

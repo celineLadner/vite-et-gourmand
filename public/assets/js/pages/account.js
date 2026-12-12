@@ -1,7 +1,7 @@
 /**
  * Espace personnel.
  * - Client : ses commandes (statut, accès au détail) et ses informations personnelles.
- * - Employé et administrateur : leurs outils de gestion s'ajouteront ici.
+ * - Employé et administrateur : tableau de bord de l'espace de gestion (commandes, avis, menus, plats, horaires).
  */
 import { api, ApiError } from "../api.js";
 import { currentUser, ROLE_LABELS } from "../session.js";
@@ -43,6 +43,47 @@ function renderOrderCard(order) {
     </li>`;
 }
 
+const STAFF_TOOLS = [
+  { href: "#/gestion/commandes", title: "Commandes", text: "Suivre, faire avancer, modifier ou annuler les commandes.", counter: "orders" },
+  { href: "#/gestion/avis", title: "Avis clients", text: "Valider ou refuser les avis avant publication.", counter: "reviews" },
+  { href: "#/gestion/menus", title: "Menus", text: "Créer et modifier les menus, leur galerie, leur stock." },
+  { href: "#/gestion/plats", title: "Plats", text: "Gérer les entrées, plats, desserts et leurs allergènes." },
+  { href: "#/gestion/horaires", title: "Horaires", text: "Modifier les horaires d'ouverture affichés sur le site." },
+];
+
+function renderStaffTools() {
+  return `
+    <section class="account-orders" aria-labelledby="tools-title">
+      <h2 id="tools-title">Espace de gestion</h2>
+      <ul class="staff-tools">
+        ${STAFF_TOOLS.map((tool) => `
+          <li class="order-card staff-tool">
+            <div class="order-card-header">
+              <h3><a href="${tool.href}">${tool.title}</a></h3>
+              ${tool.counter ? `<span class="staff-counter" data-counter="${tool.counter}" hidden></span>` : ""}
+            </div>
+            <p class="order-card-meta">${tool.text}</p>
+          </li>`).join("")}
+      </ul>
+    </section>`;
+}
+
+/** Compteurs « à traiter » du tableau de bord (les liens restent utilisables si le chargement échoue). */
+async function loadStaffCounters(root) {
+  const [orders, reviews] = await Promise.allSettled([
+    api.get("staff/orders.php?status=pending"),
+    api.get("staff/reviews.php?status=pending"),
+  ]);
+  const show = (name, count, label) => {
+    const badge = root.querySelector(`[data-counter="${name}"]`);
+    if (!badge || count === 0) return;
+    badge.textContent = `${count} ${label}`;
+    badge.hidden = false;
+  };
+  if (orders.status === "fulfilled") show("orders", orders.value.counts.pending, "à valider");
+  if (reviews.status === "fulfilled") show("reviews", reviews.value.counts.pending, "à modérer");
+}
+
 export const accountPage = {
   title: "Mon espace",
   access: "auth",
@@ -68,17 +109,17 @@ export const accountPage = {
                </div>
                <div id="orders-list">${renderStatus("Chargement de vos commandes…")}</div>
              </section>`
-          : `<article class="card account-card">
-               <h2>Votre espace de gestion</h2>
-               <p>Les outils de gestion des menus, des commandes et des avis seront disponibles ici.</p>
-             </article>`}
+          : renderStaffTools()}
         <div class="account-side">${renderProfileCard(user)}</div>
       </section>`;
   },
 
   async mount(root) {
     const list = root.querySelector("#orders-list");
-    if (!list) return;
+    if (!list) {
+      await loadStaffCounters(root);
+      return;
+    }
 
     try {
       const { orders } = await api.get("account/orders.php");

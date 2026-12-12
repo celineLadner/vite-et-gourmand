@@ -104,7 +104,8 @@ Les tests sont aussi lancés automatiquement par GitHub Actions à chaque push e
 ```
 ├── public/            # Racine web (seul dossier exposé par Apache)
 │   ├── api/           # Points d'entrée de l'API JSON
-│   └── assets/        # CSS, JavaScript (modules ES), polices, images
+│   ├── assets/        # CSS, JavaScript (modules ES), polices, images
+│   └── uploads/       # Photos des menus envoyées par l'équipe (hors Git, aucun script exécuté)
 ├── src/               # Code PHP interne (non accessible depuis le navigateur)
 ├── database/          # Scripts SQL : 01_schema (création) et 02_seed (données)
 ├── docs/              # Documentation technique
