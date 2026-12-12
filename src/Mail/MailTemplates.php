@@ -189,6 +189,28 @@ final class MailTemplates
         );
     }
 
+    /**
+     * Compte employé créé par l'administrateur. Le mot de passe n'est volontairement pas communiqué :
+     * l'employé doit le demander à l'administrateur.
+     *
+     * @param array{email: string, firstName: string, lastName: string} $employee
+     */
+    public function employeeAccountCreated(array $employee): Message
+    {
+        return $this->message(
+            $employee,
+            'Votre compte employé Vite & Gourmand',
+            [
+                sprintf('Bonjour %s,', $employee['firstName']),
+                'Un compte employé vient d\'être créé pour vous sur le site Vite & Gourmand.',
+                sprintf('Votre identifiant de connexion est votre adresse e-mail : %s.', $employee['email']),
+                'Pour des raisons de sécurité, votre mot de passe ne figure pas dans ce message : rapprochez-vous de l\'administrateur pour l\'obtenir.',
+            ],
+            ['label' => 'Se connecter', 'url' => $this->url('/connexion')],
+            ['Bienvenue dans l\'équipe !', 'José, Vite & Gourmand'],
+        );
+    }
+
     private function url(string $path): string
     {
         return rtrim($this->appUrl, '/') . '/#' . $path;
