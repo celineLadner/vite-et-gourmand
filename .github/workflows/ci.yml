@@ -1,5 +1,5 @@
 # Intégration continue : à chaque push et à chaque Pull Request vers develop ou main,
-# GitHub vérifie la syntaxe PHP, lance les tests et construit les images Docker.
+# GitHub vérifie la syntaxe PHP, lance les tests PHP et Node.js et construit les images Docker.
 name: CI
 
 on:
@@ -54,6 +54,28 @@ jobs:
 
       - name: Lancer les tests
         run: composer test -- --testdox
+
+  stats:
+    name: Tests du service de statistiques (Node.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stats-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: stats-service/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lancer les tests
+        run: npm test
 
   docker:
     name: Construction des images Docker
