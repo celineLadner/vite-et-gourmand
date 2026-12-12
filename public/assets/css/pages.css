@@ -184,7 +184,7 @@
   margin-bottom: var(--space-3);
   font-family: var(--font-sans);
   font-size: 1.2rem;
-  color: var(--color-accent-text);
+  color: var(--color-accent-strong);
   background: var(--color-accent-pale);
   border-radius: 50%;
 }
@@ -493,7 +493,7 @@
   font-family: var(--font-sans);
   font-size: 1.1rem;
   font-weight: 700;
-  color: var(--color-accent-text);
+  color: var(--color-accent-strong);
 }
 
 .conditions p:last-child {
@@ -537,7 +537,7 @@
   margin: 2px 2px 0 0;
   padding: 0 .5rem;
   font-weight: 600;
-  color: var(--color-accent-text);
+  color: var(--color-accent-strong);
   background: var(--color-accent-pale);
   border-radius: 999px;
 }
@@ -734,7 +734,7 @@
   padding: .6rem .8rem;
   font: inherit;
   background: #fff;
-  border: 1px solid #b9b5a8;
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius);
   resize: vertical;
 }
@@ -744,7 +744,7 @@
   font-family: var(--font-sans);
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--color-accent-text);
+  color: var(--color-accent-strong);
 }
 
 .order-summary {
@@ -1111,7 +1111,7 @@
   font-size: 1.1rem;
   color: var(--color-accent-text);
   background: #fff;
-  border: 1px solid #b9b5a8;
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius);
   cursor: pointer;
 }

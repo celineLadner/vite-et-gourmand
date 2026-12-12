@@ -19,6 +19,8 @@ Ambiance chaleureuse et artisanale : un vert profond évoque le produit frais et
 | Orange texte | `--color-accent-text` | `#a8532a` | Surtitres, étoiles, texte d'accent |
 | Orange bouton | `--color-accent-button` | `#b35a2e` | Bouton d'action principal |
 | Orange pâle | `--color-accent-pale` | `#f7e8dd` | Encadrés d'information |
+| Orange soutenu | `--color-accent-strong` | `#93471f` | Texte orange posé sur l'orange pâle (conditions, allergènes, statuts) |
+| Contour des champs | `--color-field-border` | `#7d847b` | Bordure des champs de formulaire |
 
 ## Accessibilité des couleurs (RGAA, critère 3.2)
 
@@ -32,8 +34,13 @@ Le RGAA impose un contraste minimal de **4,5:1** pour le texte courant. Chaque c
 | Blanc sur bouton vert `#354c3b` | 9,34:1 | ✅ |
 | Blanc sur bouton orange `#b35a2e` | 4,75:1 | ✅ |
 | Crème sur pied de page `#283b2f` | 10,88:1 | ✅ |
+| Orange soutenu `#93471f` sur orange pâle | 5,55:1 | ✅ |
 
 La première version de la maquette utilisait un gris `#6e766e` (4,27:1), un orange `#d77a4a` pour du texte (2,82:1) et pour un bouton à texte blanc (3,10:1). Ces trois couleurs ont été assombries en conservant leur teinte. L'orange d'origine est réservé aux éléments décoratifs, qui ne sont pas soumis à ce seuil.
+
+Un second contrôle a relevé l'orange texte `#a8532a` sur l'orange pâle à 4,46:1, juste sous le seuil : les textes posés sur ce fond utilisent désormais `#93471f`, la même teinte assombrie.
+
+Les composants d'interface doivent atteindre **3:1** avec leur environnement (RGAA, critère 3.3). Le contour des champs `#b9b5a8` ne donnait que 2,05:1 sur fond blanc ; il est remplacé par `#7d847b` (3,85:1).
 
 ## Typographie
 

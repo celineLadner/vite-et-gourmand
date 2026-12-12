@@ -217,7 +217,7 @@ legend {
   min-height: 46px;
   padding: .6rem .8rem;
   background: #fff;
-  border: 1px solid #b9b5a8;   /* contraste du contour ≥ 3:1 (RGAA 3.3) */
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius);
 }
 
@@ -385,7 +385,7 @@ legend {
 
 .status-pending,
 .status-awaiting_equipment {
-  color: var(--color-accent-text);
+  color: var(--color-accent-strong);
   background: var(--color-accent-pale);
 }
 
@@ -413,7 +413,7 @@ legend {
 }
 
 .tag-warning {
-  color: var(--color-accent-text);
+  color: var(--color-accent-strong);
   background: var(--color-accent-pale);
 }
 
