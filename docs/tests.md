@@ -16,11 +16,14 @@ docker compose exec web composer test:unit          # tests unitaires uniquement
 docker compose exec web composer test -- --testdox  # affichage lisible
 ```
 
+Le service de statistiques a ses propres tests (`node:test`, sans dépendance) : `cd stats-service`, puis `npm test`. Côté PHP, les tests utilisent un faux service de statistiques (`tests/Support/FakeStatsApi.php`), y compris pour simuler une panne.
+
 ## 2. Intégration continue (GitHub Actions)
 
-Le workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) s'exécute à chaque push et à chaque Pull Request vers `develop` ou `main`. Il contient deux jobs :
+Le workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) s'exécute à chaque push et à chaque Pull Request vers `develop` ou `main`. Il contient trois jobs :
 
 - **Lint et tests PHP** : PHP 8.3, avec une base MariaDB jetable fournie par un service GitHub Actions.
+- **Tests du service de statistiques** : Node.js 22, `npm test` dans `stats-service/` (validation des documents, filtres et calcul des agrégats MongoDB).
 - **Construction des images Docker** : vérifie que l'environnement de développement se construit toujours.
 
 ## 3. Workflow Git et Pull Requests
@@ -175,6 +178,34 @@ Compte de test : Julie (`julie@vite-gourmand.test`).
 | E23 | Onglet « Publiés » : « Retirer du site » | L'avis passe dans « Refusés » et disparaît de l'accueil |
 | E24 | Connecté en Thomas : ouvrir `#/gestion/commandes` | Redirection vers « Mon espace » (l'API répond 403) |
 | E25 | Mobile (375 px) : commandes, formulaire de menu, horaires | Aucun défilement horizontal de la page ; le tableau défile dans son cadre |
+
+### Espace administrateur
+
+Compte de test : José (`jose@vite-gourmand.test`), sur un environnement neuf (`docker compose down -v`, la base MongoDB est alors vide).
+
+| N° | Action | Résultat attendu |
+|---|---|---|
+| A1 | « Mon espace » | « Statistiques » et « Comptes employés » en tête, puis les 5 outils de l'espace employé |
+| A2 | « Comptes employés » | Julie « Actif », Paul « Désactivé » |
+| A3 | « Créer le compte » sans rien remplir | 4 erreurs sous les champs, focus sur le nom |
+| A4 | Léa Moreau, `julie@vite-gourmand.test`, mot de passe valide confirmé | « Cette adresse e-mail est déjà utilisée par un autre compte. » |
+| A5 | Remplacer par `lea.moreau@vite-gourmand.test`, créer | Message de succès, Léa « Actif » dans la liste |
+| A6 | Mailpit | E-mail « Votre compte employé Vite & Gourmand » avec l'identifiant et un lien de connexion, **sans le mot de passe** |
+| A7 | Se connecter en Léa | Accès à l'espace de gestion (5 outils), pas aux outils d'administration |
+| A8 | En José : « Désactiver » Léa, puis « Oui, désactiver » | Statut « Désactivé » ; Léa ne peut plus se connecter (« Adresse e-mail ou mot de passe incorrect. ») |
+| A9 | « Réactiver » Léa | Statut « Actif », la connexion fonctionne de nouveau |
+| A10 | Le formulaire ne propose pas de rôle | Seuls des comptes employé peuvent être créés (aucun compte administrateur) |
+| A11 | « Statistiques » (base MongoDB vide) | Les commandes sont recopiées automatiquement : 9 commandes, hors 1 annulée ; 2 213,40 € de chiffre d'affaires des menus |
+| A12 | Graphique | Une barre par menu, triées par nombre de commandes ; au survol, nombre de commandes et chiffre d'affaires |
+| A13 | Menu « Le Brunch des beaux jours » | Une seule barre et une seule ligne au tableau, sans rechargement de la page |
+| A14 | Période « 30 derniers jours », puis « L'année dernière » | Chiffres recalculés ; « Aucune commande sur cette période. » pour l'année dernière |
+| A15 | Dates personnalisées : début après la fin | « La date de fin doit être postérieure à la date de début. » |
+| A16 | Passer une commande en Thomas, revenir aux statistiques | La commande est comptée tout de suite (copie dans MongoDB à chaque changement) |
+| A17 | « Resynchroniser les statistiques » | « 11 commandes recopiées dans la base de statistiques. » (nombre de commandes en base) |
+| A18 | MongoDB Compass (`localhost:27018`), base `vite_gourmand_stats` | Collection `orders` : montants, menu, statut et date, **aucune donnée personnelle** |
+| A19 | `docker compose stop stats`, puis « Statistiques » | « Les statistiques sont momentanément indisponibles… » ; passer une commande fonctionne toujours. Relancer avec `docker compose start stats` |
+| A20 | Connecté en Julie : ouvrir `#/administration/statistiques` | Redirection vers « Mon espace » (l'API répond 403) |
+| A21 | Mobile (375 px) : statistiques et comptes employés | Libellés au-dessus des barres, aucun défilement horizontal de la page |
 
 <!-- Les parcours fonctionnels (visiteur, utilisateur, employé, administrateur)
      sont ajoutés au fil des fonctionnalités. -->

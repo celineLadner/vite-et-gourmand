@@ -15,6 +15,7 @@ Projet réalisé dans le cadre de l'ECF du titre professionnel **Développeur We
 | Courriels | PHPMailer (SMTP) ; Mailpit en développement |
 | Base relationnelle | MariaDB 11 |
 | Base NoSQL | MongoDB 7 (statistiques) |
+| Service de statistiques | Node.js 22 + pilote MongoDB officiel |
 | Environnement | Docker / Docker Compose |
 
 ## Organisation Git
@@ -60,6 +61,13 @@ Projet réalisé dans le cadre de l'ECF du titre professionnel **Développeur We
 
 Les ports ne sont ouverts que sur `127.0.0.1` (non accessibles depuis le réseau). Le service de statistiques Node.js n'est pas publié : seule l'API PHP peut l'appeler.
 
+### Statistiques (MongoDB)
+
+Les statistiques de l'administrateur sont calculées dans MongoDB par le service Node.js `stats-service/`. MariaDB reste la base de référence : à chaque création, modification, changement de statut ou annulation, PHP envoie la commande (sans aucune donnée personnelle) au service, qui l'enregistre dans la collection `orders` de la base `vite_gourmand_stats`.
+
+- Chaque appel est authentifié par le jeton `STATS_TOKEN` du `.env` (16 caractères minimum, à remplacer par une valeur aléatoire en production).
+- Si le service est arrêté, les commandes fonctionnent quand même ; si la base MongoDB est vide, elle est remplie automatiquement à l'ouverture des statistiques. Le bouton « Resynchroniser les statistiques » refait une copie complète.
+
 ### Commandes utiles
 
 ```bash
@@ -95,6 +103,7 @@ Tous les courriels envoyés par le site en développement (bienvenue, mot de pas
 ```bash
 docker compose exec web composer lint   # vérification de la syntaxe PHP
 docker compose exec web composer test   # tests unitaires et d'intégration (PHPUnit)
+cd stats-service; npm test              # tests du service de statistiques (Node.js)
 ```
 
 Les tests sont aussi lancés automatiquement par GitHub Actions à chaque push et à chaque Pull Request. La stratégie complète est décrite dans [docs/tests.md](docs/tests.md).
