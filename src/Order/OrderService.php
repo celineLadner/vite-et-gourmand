@@ -12,6 +12,7 @@ use App\Http\ValidationException;
 use App\Mail\Mailer;
 use App\Mail\MailTemplates;
 use App\Mail\SmtpMailer;
+use App\Stats\OrderStatsSync;
 use DateTimeImmutable;
 use PDO;
 use Throwable;
@@ -33,6 +34,8 @@ final class OrderService
         private readonly Mailer $mailer,
         private readonly MailTemplates $templates,
         ?DateTimeImmutable $today = null,
+        // Copie des commandes vers MongoDB pour les statistiques (facultative, absente des tests)
+        private readonly ?OrderStatsSync $stats = null,
     ) {
         $this->today = $today ?? new DateTimeImmutable('today');
     }
@@ -44,6 +47,8 @@ final class OrderService
             new GeoplateformeDistance(),
             SmtpMailer::fromEnv(),
             new MailTemplates(Env::require('APP_URL')),
+            null,
+            OrderStatsSync::fromEnv(),
         );
     }
 
@@ -110,6 +115,7 @@ final class OrderService
             return [$orderId, $orderNumber];
         });
 
+        $this->stats?->orderChanged($orderId);
         $this->sendConfirmation($request, $orderNumber, $menu, $location, $price);
 
         return ['id' => $orderId, 'orderNumber' => $orderNumber, 'total' => $price['total']];
@@ -247,6 +253,8 @@ final class OrderService
             ]);
         });
 
+        $this->stats?->orderChanged($orderId);
+
         return [
             'result' => ['id' => $orderId, 'orderNumber' => $order['order_number'], 'total' => $price['total']],
             'menu' => $menu,
@@ -283,6 +291,7 @@ final class OrderService
             return $order;
         });
 
+        $this->stats?->orderChanged($orderId);
         $this->sendSafely(fn () => $this->templates->orderCancelled([
             'email' => $order['customer_email'],
             'firstName' => $order['customer_first_name'],

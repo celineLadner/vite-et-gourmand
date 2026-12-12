@@ -11,6 +11,7 @@ use App\Mail\Mailer;
 use App\Mail\MailTemplates;
 use App\Mail\Message;
 use App\Mail\SmtpMailer;
+use App\Stats\OrderStatsSync;
 use App\Validation\Rules;
 use PDO;
 use Throwable;
@@ -27,12 +28,14 @@ final class OrderWorkflow
         private readonly PDO $pdo,
         private readonly Mailer $mailer,
         private readonly MailTemplates $templates,
+        // Copie des commandes vers MongoDB pour les statistiques (facultative, absente des tests)
+        private readonly ?OrderStatsSync $stats = null,
     ) {
     }
 
     public static function fromEnv(): self
     {
-        return new self(Database::connection(), SmtpMailer::fromEnv(), new MailTemplates(Env::require('APP_URL')));
+        return new self(Database::connection(), SmtpMailer::fromEnv(), new MailTemplates(Env::require('APP_URL')), OrderStatsSync::fromEnv());
     }
 
     /**
@@ -73,6 +76,7 @@ final class OrderWorkflow
             return $order;
         });
 
+        $this->stats?->orderChanged($orderId);
         $customer = self::customer($order);
         match ($next) {
             OrderStatus::AwaitingEquipment => $this->sendSafely(fn () => $this->templates->equipmentReturn($customer, $order['order_number'])),
@@ -111,6 +115,7 @@ final class OrderWorkflow
             return $order;
         });
 
+        $this->stats?->orderChanged($orderId);
         $this->sendSafely(fn () => $this->templates->orderCancelledByStaff(self::customer($order), $order['order_number'], $contact->reason));
     }
 
