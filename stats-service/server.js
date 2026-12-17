@@ -12,7 +12,10 @@ const crypto = require("node:crypto");
 const { MongoClient } = require("mongodb");
 const { ValidationError, toOrderDocument, buildFilter, menuStatsPipeline } = require("./stats");
 
-const PORT = Number(process.env.STATS_PORT || 8010);
+// Adresse d'écoute : variables IP et PORT fournies par l'hébergeur (alwaysdata), sinon STATS_HOST et STATS_PORT.
+// Sans adresse précisée, Node écoute sur toutes les interfaces (cas du conteneur Docker).
+const PORT = Number(process.env.PORT || process.env.STATS_PORT || 8010);
+const HOST = process.env.IP || process.env.STATS_HOST || undefined;
 const MONGO_URI = process.env.MONGO_URI;
 const STATS_TOKEN = process.env.STATS_TOKEN || "";
 const DB_NAME = process.env.STATS_DB || "vite_gourmand_stats";
@@ -150,8 +153,8 @@ async function start() {
     }
   });
 
-  server.listen(PORT, () => {
-    console.log(`Service de statistiques actif sur le port ${PORT}.`);
+  server.listen(PORT, HOST, () => {
+    console.log(`Service de statistiques actif sur ${HOST ?? "toutes les interfaces"}, port ${PORT}.`);
   });
 
   const shutdown = async () => {
