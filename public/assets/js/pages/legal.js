@@ -32,7 +32,7 @@ export const legalNoticePage = {
 
       <h2>Protection des données personnelles (RGPD)</h2>
       <p><strong>Responsable du traitement :</strong> Vite &amp; Gourmand, joignable à l'adresse ci-dessus.</p>
-      <p><strong>Données collectées :</strong> nom, prénom, adresse électronique, numéro de téléphone, adresse postale, informations de commande (date, lieu et heure de livraison, nombre de convives), avis et messages de contact.</p>
+      <p><strong>Données collectées :</strong> nom, prénom, adresse électronique, numéro de téléphone, adresse postale, informations de commande (date, lieu et heure de livraison, nombre de convives), avis et messages de contact, adresse IP lors d'une connexion ou de l'envoi d'un message (protection contre les abus).</p>
       <p><strong>Finalités et bases légales :</strong> gestion de votre compte et de vos commandes (exécution du contrat), réponse à vos demandes de contact (intérêt légitime), obligations comptables (obligation légale).</p>
       <p><strong>Destinataires :</strong> uniquement l'équipe de Vite &amp; Gourmand, dans la limite de ses missions. Aucune donnée n'est vendue ni transmise à des fins publicitaires. Les statistiques de vente ne contiennent aucune donnée personnelle.</p>
       <p><strong>Calcul des frais de livraison :</strong> lors d'une commande, l'adresse de livraison (sans votre nom ni vos coordonnées) est transmise au service public de géocodage et de calcul d'itinéraire de l'IGN (Géoplateforme) afin de déterminer la distance depuis nos cuisines.</p>
