@@ -2,7 +2,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { ValidationError, toOrderDocument, buildFilter, menuStatsPipeline } = require("../stats");
+const { ValidationError, toOrderDocument, buildFilter, menuStatsPipeline, stripBasePath } = require("../stats");
 
 const order = {
   id: 12, orderNumber: "VG-2026-0012", menuId: 3, menuTitle: "L'Escapade végétale", status: "completed",
@@ -45,4 +45,12 @@ test("l'agrégation applique le filtre puis regroupe par menu", () => {
   const pipeline = menuStatsPipeline({ menuId: 2 });
   assert.deepEqual(pipeline[0], { $match: { menuId: 2 } });
   assert.equal(pipeline.find((stage) => stage.$group).$group._id, "$menuId");
+});
+
+test("le préfixe de publication est retiré du chemin, qu'il soit transmis ou non", () => {
+  assert.equal(stripBasePath("/stats-api/orders/12", "/stats-api"), "/orders/12");
+  assert.equal(stripBasePath("/stats-api", "/stats-api/"), "/");
+  assert.equal(stripBasePath("/orders/12", "/stats-api"), "/orders/12");
+  assert.equal(stripBasePath("/stats-apix/health", "/stats-api"), "/stats-apix/health");
+  assert.equal(stripBasePath("/health", ""), "/health");
 });

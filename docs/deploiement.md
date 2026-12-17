@@ -10,12 +10,18 @@ Dans cette procédure, `<compte>` désigne le nom du compte alwaysdata. Les inti
 |---|---|---|
 | Site PHP + Apache | conteneur `web` | site PHP alwaysdata, racine `public/` |
 | MariaDB | conteneur `db` | base MariaDB alwaysdata (`mysql-<compte>.alwaysdata.net`) |
-| Service de statistiques (Node.js) | conteneur `stats` | service alwaysdata, joignable uniquement depuis le compte |
+| Service de statistiques (Node.js) | conteneur `stats` | site Node.js alwaysdata publié sous `/stats-api` |
 | MongoDB | conteneur `mongo` | MongoDB Atlas (cluster M0) |
 | Courriels | Mailpit (aucun envoi réel) | serveur SMTP alwaysdata |
 | HTTPS | non | certificat fourni par alwaysdata, HTTPS forcé |
 
-Le service de statistiques n'est **pas exposé sur Internet** : seul le code PHP du même compte peut l'appeler, avec le jeton `STATS_TOKEN`. MongoDB n'accepte que des connexions chiffrées et authentifiées.
+L'offre gratuite d'alwaysdata n'autorise pas les « services » (programmes privés au compte). Le service de statistiques est donc publié comme un **site Node.js**, à l'adresse `https://<compte>.alwaysdata.net/stats-api`. Il est joignable depuis Internet mais protégé :
+
+- toutes les routes, sauf `/health`, exigent le jeton `STATS_TOKEN` (64 caractères aléatoires, comparaison en temps constant) ;
+- les échanges sont chiffrés (HTTPS) ;
+- le service ne stocke aucune donnée personnelle (ni nom, ni adresse, ni e-mail).
+
+MongoDB n'accepte que des connexions chiffrées et authentifiées, depuis les adresses IP autorisées.
 
 ## 2. Prérequis
 
@@ -75,9 +81,8 @@ DB_PASSWORD=<mot de passe MariaDB>
 
 MONGO_URI=mongodb+srv://<utilisateur>:<mot_de_passe>@<cluster>.mongodb.net/?retryWrites=true&w=majority
 STATS_TOKEN=<jeton généré ci-dessus>
-STATS_HOST=services-<compte>.alwaysdata.net
-STATS_PORT=8300
-STATS_URL=http://services-<compte>.alwaysdata.net:8300
+STATS_BASE_PATH=/stats-api
+STATS_URL=https://<compte>.alwaysdata.net/stats-api
 
 MAIL_HOST=smtp-<compte>.alwaysdata.net
 MAIL_PORT=587
@@ -103,21 +108,28 @@ Le jeu de données de démonstration est importé volontairement : le site est u
 
 ## 8. Service de statistiques
 
-**Avancé > Services** : ajouter un service.
+**Web > Sites** : ajouter un site.
 
 | Champ | Valeur |
 |---|---|
+| Adresses | `<compte>.alwaysdata.net/stats-api` |
+| Type | **Node.js** |
 | Commande | `node --env-file=/home/<compte>/vite-gourmand/.env server.js` |
-| Répertoire de travail | `/home/<compte>/vite-gourmand/stats-service` |
-| Commande de surveillance (facultative) | `curl -fs http://services-<compte>.alwaysdata.net:8300/health` |
+| Répertoire de travail | `vite-gourmand/stats-service` |
+| Environnement | vide |
+| Version de Node.js | version par défaut |
 
-Les services alwaysdata écoutent sur `services-<compte>.alwaysdata.net`, sur un port compris entre 8300 et 8499, et ne sont pas joignables depuis Internet. Le service lit ses réglages (`MONGO_URI`, `STATS_TOKEN`, `STATS_HOST`, `STATS_PORT`) dans le même fichier `.env` que PHP : les secrets ne sont écrits qu'à un seul endroit.
+alwaysdata fournit à l'application les variables `IP` et `PORT` sur lesquelles écouter : `server.js` les utilise en priorité. Les autres réglages (`MONGO_URI`, `STATS_TOKEN`, `STATS_BASE_PATH`) sont lus dans le même fichier `.env` que PHP : les secrets ne sont écrits qu'à un seul endroit, jamais dans l'interface d'administration. `STATS_BASE_PATH` permet au service de reconnaître ses routes, que l'hébergeur lui transmette le préfixe `/stats-api` ou non.
+
+Le site Node.js peut être mis en veille après une période sans visite : la première demande qui suit le réveille, ce qui prend quelques secondes. Si la page « Statistiques » affiche alors « momentanément indisponibles », il suffit de la recharger.
 
 Vérification en SSH :
 
 ```bash
-curl http://services-<compte>.alwaysdata.net:8300/health
+curl https://<compte>.alwaysdata.net/stats-api/health
 # {"mongodb":"ok"}
+curl -s -o /dev/null -w '%{http_code}\n' https://<compte>.alwaysdata.net/stats-api/stats/menus
+# 401 (jeton exigé)
 ```
 
 ## 9. Site PHP
@@ -154,7 +166,8 @@ Le mot de passe est saisi deux fois sans s'afficher et doit respecter la politiq
 | P10 | Formulaire de contact | Message reçu dans la boîte `CONTACT_EMAIL` |
 | P11 | phpMyAdmin d'alwaysdata : dernière ligne de `contact_messages` | `ip_address` = votre adresse IP publique (et non celle d'un serveur de l'hébergeur) |
 | P12 | Outils de développement du navigateur, onglet Application | Cookie `vg_session` marqué `Secure` et `HttpOnly` |
-| P13 | Provoquer une erreur (par exemple arrêter le service de statistiques puis ouvrir les statistiques) | Message clair, aucun détail technique affiché |
+| P13 | Provoquer une erreur (par exemple désactiver le site Node.js des statistiques puis ouvrir les statistiques) | Message clair, aucun détail technique affiché |
+| P14 | Ouvrir `https://<compte>.alwaysdata.net/stats-api/stats/menus` dans le navigateur | Erreur 401 « Jeton manquant ou invalide », aucune statistique |
 
 ## 12. Mises à jour
 
@@ -166,7 +179,7 @@ cd vite-gourmand
 sh tools/deploy.sh
 ```
 
-Le script récupère la branche `main`, installe les dépendances de production et vérifie la syntaxe PHP. Si `stats-service/` a changé, redémarrer le service (**Avancé > Services**). Si une évolution modifie la structure de la base, le script SQL de migration est à appliquer à la main : `01_schema.sql` efface toutes les données.
+Le script récupère la branche `main`, installe les dépendances de production et vérifie la syntaxe PHP. Si `stats-service/` a changé, redémarrer le site Node.js (**Web > Sites**, bouton de redémarrage). Si une évolution modifie la structure de la base, le script SQL de migration est à appliquer à la main : `01_schema.sql` efface toutes les données.
 
 ## 13. Journaux, sauvegardes et retour arrière
 
