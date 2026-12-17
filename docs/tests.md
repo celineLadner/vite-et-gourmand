@@ -33,7 +33,7 @@ Le workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) s'exécute
 3. Pousser la branche et ouvrir une **Pull Request vers `develop`**.
 4. Fusionner uniquement si l'intégration continue est au vert et si la recette manuelle est validée.
 5. À chaque jalon, ouvrir une Pull Request `develop` → `main` après une recette complète sur un environnement neuf, puis poser un tag de version.
-6. Après la mise en production, dérouler les vérifications P1 à P13 de [docs/deploiement.md](deploiement.md).
+6. Après la mise en production, dérouler les vérifications P1 à P14 de [docs/deploiement.md](deploiement.md).
 
 Les branches `main` et `develop` sont protégées sur GitHub : pas de push direct, Pull Request et CI au vert obligatoires.
 
