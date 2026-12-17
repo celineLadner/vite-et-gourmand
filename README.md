@@ -90,12 +90,12 @@ docker compose down -v            # arrêter ET supprimer les données (réiniti
 
 Ces comptes sont créés par `database/02_seed.sql` pour la démonstration uniquement.
 
-Tous les courriels envoyés par le site en développement (bienvenue, mot de passe oublié…) arrivent dans **Mailpit** : http://localhost:8025. Aucun courriel ne part réellement.
+Tous les courriels envoyés par le site en développement (bienvenue, mot de passe oublié, formulaire de contact…) arrivent dans **Mailpit** : http://localhost:8025. Aucun courriel ne part réellement.
 
 ### Installation sans Docker (XAMPP / WAMP)
 
 1. Créer une base `vite_gourmand` en `utf8mb4_unicode_ci`, puis exécuter dans l'ordre `database/01_schema.sql` et `database/02_seed.sql`.
-2. Copier `.env.example` en `.env` et renseigner `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`, ainsi que les paramètres SMTP (`MAIL_HOST`, `MAIL_PORT`…).
+2. Copier `.env.example` en `.env` et renseigner `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`, ainsi que les paramètres SMTP (`MAIL_HOST`, `MAIL_PORT`…) et `CONTACT_EMAIL`, la boîte qui reçoit les messages du formulaire de contact.
 3. Exécuter `composer install`, puis faire pointer la racine du serveur web sur le dossier `public/`.
 
 ## Tests
