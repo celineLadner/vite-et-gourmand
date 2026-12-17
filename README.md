@@ -16,7 +16,14 @@ Projet réalisé dans le cadre de l'ECF du titre professionnel **Développeur We
 | Base relationnelle | MariaDB 11 |
 | Base NoSQL | MongoDB 7 (statistiques) |
 | Service de statistiques | Node.js 22 + pilote MongoDB officiel |
-| Environnement | Docker / Docker Compose |
+| Environnement | Docker / Docker Compose (développement) |
+| Hébergement | alwaysdata (PHP, MariaDB, Node.js, SMTP) et MongoDB Atlas |
+
+## Site en ligne
+
+Le site est déployé sur alwaysdata : l'adresse sera indiquée ici après la mise en ligne. La procédure complète (MongoDB Atlas, base, service de statistiques, HTTPS, mises à jour) est décrite dans [docs/deploiement.md](docs/deploiement.md).
+
+En production, le mot de passe de l'administrateur n'est pas celui indiqué ci-dessous : il est communiqué séparément aux correcteurs.
 
 ## Organisation Git
 
@@ -119,7 +126,7 @@ Les tests sont aussi lancés automatiquement par GitHub Actions à chaque push e
 ├── database/          # Scripts SQL : 01_schema (création) et 02_seed (données)
 ├── docs/              # Documentation technique
 ├── tests/             # Tests automatisés PHPUnit (Unit, Integration)
-├── tools/             # Scripts utilitaires (lint...)
+├── tools/             # Scripts utilitaires (lint, déploiement, changement de mot de passe)
 ├── .github/           # Intégration continue et modèle de Pull Request
 ├── stats-service/     # Service Node.js de statistiques (MongoDB)
 ├── docker/            # Configuration PHP et Apache des conteneurs
