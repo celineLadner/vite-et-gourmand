@@ -25,7 +25,7 @@ MongoDB n'accepte que des connexions chiffrées et authentifiées, depuis les ad
 
 ## 2. Prérequis
 
-- Un compte alwaysdata avec accès SSH, PHP 8.2 ou plus récent (8.3 recommandé) et Node.js 22.
+- Un compte alwaysdata avec accès SSH, PHP 8.2 ou plus récent (8.3 recommandé) et Node.js 22 ou plus récent.
 - Un compte MongoDB Atlas.
 - Le dépôt GitHub du projet. S'il est privé, une clé SSH de déploiement est à ajouter au dépôt.
 
@@ -35,7 +35,12 @@ Toutes les valeurs secrètes (mots de passe, jeton, chaîne de connexion) sont s
 
 1. Créer un projet, puis un cluster **M0 (gratuit)** dans une région européenne.
 2. **Database Access** : créer un utilisateur (mot de passe généré, long) avec le seul rôle `readWrite` sur la base `vite_gourmand_stats`.
-3. **Network Access** : autoriser l'adresse IP sortante du serveur alwaysdata. Pour la connaître, en SSH : `curl -4 https://ifconfig.me`.
+3. **Network Access** : autoriser les adresses IP sortantes d'alwaysdata, au format `x.x.x.x/32`. Il y en a **deux** :
+   - celle du serveur SSH (pour les essais en ligne de commande) : en SSH, `curl -4 https://ifconfig.me` ;
+   - celle des serveurs qui exécutent les sites, **différente** : c'est elle qu'utilise le service de statistiques. Pour la connaître, donner temporairement au site Node.js (section 8) la commande
+     `node -e "fetch('https://api.ipify.org').then(r=>r.text()).then(ip=>console.log('IP sortante : '+ip))"`,
+     appeler une fois son adresse, puis lire `grep "IP sortante" ~/admin/logs/sites/<année>/sites-<date>.log`. Remettre ensuite la vraie commande.
+   - Une adresse manquante se reconnaît dans les journaux du site : `SSL alert number 80` (Atlas coupe la connexion chiffrée).
    - Si l'adresse change (changement de serveur par l'hébergeur), les statistiques deviennent indisponibles : il suffit d'ajouter la nouvelle adresse.
    - Autoriser `0.0.0.0/0` fonctionne aussi, mais la base n'est alors protégée que par l'utilisateur et le mot de passe : à éviter.
 4. **Connect > Drivers** : copier la chaîne de connexion `mongodb+srv://…` et y remplacer le mot de passe. Elle servira pour `MONGO_URI`.
@@ -119,6 +124,8 @@ Le jeu de données de démonstration est importé volontairement : le site est u
 | Environnement | vide |
 | Version de Node.js | version par défaut |
 
+Onglet **SSL** : cocher **Forcer HTTPS**.
+
 alwaysdata fournit à l'application les variables `IP` et `PORT` sur lesquelles écouter : `server.js` les utilise en priorité. Les autres réglages (`MONGO_URI`, `STATS_TOKEN`, `STATS_BASE_PATH`) sont lus dans le même fichier `.env` que PHP : les secrets ne sont écrits qu'à un seul endroit, jamais dans l'interface d'administration. `STATS_BASE_PATH` permet au service de reconnaître ses routes, que l'hébergeur lui transmette le préfixe `/stats-api` ou non.
 
 Le site Node.js peut être mis en veille après une période sans visite : la première demande qui suit le réveille, ce qui prend quelques secondes. Si la page « Statistiques » affiche alors « momentanément indisponibles », il suffit de la recharger.
@@ -132,11 +139,18 @@ curl -s -o /dev/null -w '%{http_code}\n' https://<compte>.alwaysdata.net/stats-a
 # 401 (jeton exigé)
 ```
 
+En cas de réponse « Connection to upstream failed », le programme Node.js ne démarre pas. La cause est écrite dans `~/admin/logs/sites/<année>/sites-<date>.log`. Pour l'afficher directement, lancer le service à la main en SSH :
+
+```bash
+cd ~/vite-gourmand/stats-service
+IP=127.0.0.1 PORT=8111 node --env-file=../.env server.js   # Ctrl+C pour arrêter
+```
+
 ## 9. Site PHP
 
 **Web > Sites** : modifier le site `<compte>.alwaysdata.net` (ou en ajouter un).
 
-- Type : **PHP** ; répertoire racine : `/vite-gourmand/public`.
+- Type : **PHP** ; répertoire racine : `vite-gourmand/public` (le champ est relatif au dossier personnel `/home/<compte>/`). Si le site d'un ancien projet existait, vérifier qu'il ne reste pas un ancien préfixe comme `www/` : Apache répondrait « Not Found ».
 - Onglet SSL : cocher **Forcer HTTPS**. L'en-tête `Strict-Transport-Security` envoyé par `public/.htaccess` impose ensuite le HTTPS au navigateur.
 - Le dossier `public/uploads/menus/` doit être accessible en écriture (c'est le cas par défaut : le site s'exécute avec l'utilisateur du compte). Le fichier `public/uploads/.htaccess` y interdit l'exécution de tout script.
 
@@ -183,7 +197,7 @@ Le script récupère la branche `main`, installe les dépendances de production 
 
 ## 13. Journaux, sauvegardes et retour arrière
 
-- **Journaux** : dans `~/admin/logs/` (erreurs PHP du site, sortie du service de statistiques). Les erreurs de l'API sont préfixées `[API]`, celles des statistiques `[STATS]`, celles du formulaire de contact `[CONTACT]`.
+- **Journaux** : dans `~/admin/logs/` ; la sortie du service de statistiques est dans `~/admin/logs/sites/<année>/sites-<date>.log`. Les erreurs de l'API sont préfixées `[API]`, celles des statistiques `[STATS]`, celles du formulaire de contact `[CONTACT]`.
 - **Sauvegardes** : alwaysdata sauvegarde chaque jour les fichiers et les bases du compte. Avant une opération risquée, faire une sauvegarde manuelle :
   `mysqldump -h mysql-<compte>.alwaysdata.net -u <utilisateur> -p <compte>_vitegourmand > ~/sauvegarde-$(date +%F).sql`
 - **Retour arrière** : `git checkout <tag précédent>`, puis `composer install --no-dev`. MongoDB n'est qu'une copie : le bouton « Resynchroniser les statistiques » la reconstruit à partir de MariaDB.
