@@ -1,7 +1,8 @@
 "use strict";
 
-// Service interne de statistiques (MongoDB).
-// Il n'est pas exposé au navigateur : seule l'API PHP l'appelle, avec un jeton partagé.
+// Service de statistiques (MongoDB).
+// Seule l'API PHP l'appelle, avec un jeton partagé : en Docker il reste sur le réseau interne ;
+// sur alwaysdata (offre gratuite, sans « service ») il est publié en HTTPS sous un préfixe, ex. /stats-api.
 //
 // GET  /health                 : état de la connexion à MongoDB (sans jeton)
 // PUT  /orders/:id             : enregistre ou met à jour une commande
@@ -10,7 +11,7 @@
 const http = require("node:http");
 const crypto = require("node:crypto");
 const { MongoClient } = require("mongodb");
-const { ValidationError, toOrderDocument, buildFilter, menuStatsPipeline } = require("./stats");
+const { ValidationError, toOrderDocument, buildFilter, menuStatsPipeline, stripBasePath } = require("./stats");
 
 // Adresse d'écoute : variables IP et PORT fournies par l'hébergeur (alwaysdata), sinon STATS_HOST et STATS_PORT.
 // Sans adresse précisée, Node écoute sur toutes les interfaces (cas du conteneur Docker).
@@ -19,6 +20,8 @@ const HOST = process.env.IP || process.env.STATS_HOST || undefined;
 const MONGO_URI = process.env.MONGO_URI;
 const STATS_TOKEN = process.env.STATS_TOKEN || "";
 const DB_NAME = process.env.STATS_DB || "vite_gourmand_stats";
+// Préfixe d'URL facultatif quand l'hébergeur publie le service sous un chemin (ex. /stats-api)
+const BASE_PATH = process.env.STATS_BASE_PATH || "";
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 
 if (!MONGO_URI) {
@@ -117,8 +120,9 @@ async function start() {
 
   const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, "http://localhost");
+    const pathname = stripBasePath(url.pathname, BASE_PATH);
 
-    if (request.method === "GET" && url.pathname === "/health") {
+    if (request.method === "GET" && pathname === "/health") {
       try {
         await client.db("admin").command({ ping: 1 });
         sendJson(response, 200, { mongodb: "ok" });
@@ -133,8 +137,8 @@ async function start() {
       return;
     }
 
-    const match = url.pathname.match(/^\/orders\/(\d+)$/);
-    const key = `${request.method} ${match ? "/orders/:id" : url.pathname}`;
+    const match = pathname.match(/^\/orders\/(\d+)$/);
+    const key = `${request.method} ${match ? "/orders/:id" : pathname}`;
     const route = routes[key];
     if (!route) {
       sendJson(response, 404, { error: "Route interne introuvable." });
