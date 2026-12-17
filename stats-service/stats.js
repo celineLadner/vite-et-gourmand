@@ -109,4 +109,15 @@ function menuStatsPipeline(filter) {
   ];
 }
 
-module.exports = { STATUSES, ValidationError, toOrderDocument, buildFilter, menuStatsPipeline };
+/**
+ * Retire le préfixe sous lequel l'hébergeur publie le service (ex. « /stats-api »).
+ * Le chemin est rendu tel quel s'il ne commence pas par ce préfixe :
+ * le service fonctionne que le proxy transmette le préfixe ou non.
+ */
+function stripBasePath(pathname, basePath) {
+  const prefix = (basePath || "").replace(/\/+$/, "");
+  if (!prefix || (pathname !== prefix && !pathname.startsWith(`${prefix}/`))) return pathname;
+  return pathname.slice(prefix.length) || "/";
+}
+
+module.exports = { STATUSES, ValidationError, toOrderDocument, buildFilter, menuStatsPipeline, stripBasePath };
