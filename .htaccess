@@ -1,0 +1,4 @@
+# Filet de sécurité : la racine web doit être le dossier public/.
+# Si l'hébergement pointait par erreur sur la racine du projet, rien ne serait servi
+# (ni le fichier .env, ni le code source, ni les dépendances).
+Require all denied
