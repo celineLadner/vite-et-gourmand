@@ -1,0 +1,7 @@
+Polices auto-hébergées (servies depuis notre domaine, sans appel à Google Fonts) :
+
+- DM Sans : Copyright 2014 The DM Sans Project Authors
+- Playfair Display : Copyright 2017 The Playfair Display Project Authors
+
+Toutes deux distribuées sous licence SIL Open Font License 1.1 : https://openfontlicense.org
+Fichiers obtenus via Fontsource (https://fontsource.org), sous-ensemble latin, polices variables.

@@ -11,7 +11,10 @@ SGBD : **MariaDB 11.4** (moteur InnoDB, encodage `utf8mb4`).
 erDiagram
     roles ||--o{ users : "possède"
     users ||--o{ orders : "passe"
+    users |o--o{ orders : "annule"
     users ||--o{ reviews : "rédige"
+    users |o--o{ reviews : "modère"
+    users |o--o{ order_status_history : "change le statut"
     users ||--o{ password_resets : "demande"
     themes ||--o{ menus : "classe"
     diets ||--o{ menus : "adapte"
@@ -24,10 +27,13 @@ erDiagram
     orders ||--o{ order_status_history : "suivi par"
     orders ||--o| reviews : "évaluée par"
 
-    roles { tinyint id PK
+    roles {
+        tinyint id PK
         varchar code UK
-        varchar label }
-    users { int id PK
+        varchar label
+    }
+    users {
+        int id PK
         tinyint role_id FK
         varchar first_name
         varchar last_name
@@ -36,13 +42,22 @@ erDiagram
         varchar address
         varchar postal_code
         varchar city
+        varchar country
         varchar password_hash
-        bool is_active }
-    themes { smallint id PK
-        varchar label UK }
-    diets { smallint id PK
-        varchar label UK }
-    menus { int id PK
+        bool is_active
+        datetime created_at
+        datetime updated_at
+    }
+    themes {
+        smallint id PK
+        varchar label UK
+    }
+    diets {
+        smallint id PK
+        varchar label UK
+    }
+    menus {
+        int id PK
         smallint theme_id FK
         smallint diet_id FK
         varchar slug UK
@@ -53,66 +68,115 @@ erDiagram
         smallint stock
         smallint lead_days
         text conditions
-        bool is_active }
-    menu_images { int id PK
+        bool is_active
+        datetime created_at
+        datetime updated_at
+    }
+    menu_images {
+        int id PK
         int menu_id FK
         varchar url
         varchar alt
-        smallint position }
-    dishes { int id PK
+        smallint position
+    }
+    dishes {
+        int id PK
         varchar name UK
         varchar description
-        enum course }
-    menu_dishes { int menu_id PK
-        int dish_id PK
-        smallint position }
-    allergens { smallint id PK
-        varchar label UK }
-    dish_allergens { int dish_id PK
-        smallint allergen_id PK }
-    orders { int id PK
+        enum course
+        bool is_active
+        datetime created_at
+        datetime updated_at
+    }
+    menu_dishes {
+        int menu_id PK, FK
+        int dish_id PK, FK
+        smallint position
+    }
+    allergens {
+        smallint id PK
+        varchar label UK
+    }
+    dish_allergens {
+        int dish_id PK, FK
+        smallint allergen_id PK, FK
+    }
+    orders {
+        int id PK
         varchar order_number UK
         int user_id FK
         int menu_id FK
         enum status
+        varchar customer_first_name
+        varchar customer_last_name
+        varchar customer_email
+        varchar customer_phone
+        varchar delivery_address
+        varchar delivery_postal_code
+        varchar delivery_city
         date delivery_date
         time delivery_time
+        decimal distance_km
         smallint people_count
         decimal menu_price
         decimal discount_amount
         decimal delivery_fee
         decimal total_price
         bool equipment_loan
+        text customer_notes
         varchar cancellation_reason
-        enum cancellation_contact }
-    order_status_history { int id PK
+        enum cancellation_contact
+        int cancelled_by FK
+        datetime created_at
+        datetime updated_at
+    }
+    order_status_history {
+        int id PK
         int order_id FK
         enum status
         int changed_by FK
-        datetime changed_at }
-    reviews { int id PK
-        int order_id FK
+        varchar note
+        datetime changed_at
+    }
+    reviews {
+        int id PK
+        int order_id FK, UK
         int user_id FK
         tinyint rating
         text comment
-        enum status }
-    password_resets { int id PK
+        enum status
+        int moderated_by FK
+        datetime moderated_at
+        datetime created_at
+    }
+    opening_hours {
+        tinyint day_of_week PK
+        varchar day_label
+        time opens_at
+        time closes_at
+        bool is_closed
+    }
+    contact_messages {
+        int id PK
+        varchar email
+        varchar title
+        text message
+        datetime created_at
+    }
+    password_resets {
+        int id PK
         int user_id FK
         char token_hash UK
         datetime expires_at
-        datetime used_at }
-    opening_hours { tinyint day_of_week PK
-        time opens_at
-        time closes_at
-        bool is_closed }
-    contact_messages { int id PK
-        varchar email
-        varchar title
-        text message }
-    login_attempts { int id PK
+        datetime used_at
+        datetime created_at
+    }
+    login_attempts {
+        int id PK
         varchar email
         varchar ip_address
-        datetime attempted_at }
+        datetime attempted_at
+    }
 ```
 
 ## Améliorations par rapport au MCD de l'énoncé

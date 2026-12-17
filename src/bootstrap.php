@@ -14,3 +14,10 @@ require APP_ROOT . '/vendor/autoload.php';
 
 Env::load(APP_ROOT . '/.env');
 date_default_timezone_set('Europe/Paris');
+
+// En production, les erreurs sont écrites dans le journal du serveur, jamais affichées aux visiteurs
+if (Env::get('APP_ENV', 'development') === 'production') {
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    error_reporting(E_ALL);
+}

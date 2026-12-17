@@ -17,3 +17,7 @@ Thumbs.db
 .vscode/
 .idea/
 .phpunit.cache/
+
+# Images envoyées depuis l'espace employé
+/public/uploads/menus/*
+!/public/uploads/menus/.gitkeep

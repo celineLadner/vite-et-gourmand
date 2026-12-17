@@ -1,0 +1,16 @@
+# Dossier des images envoyées par l'équipe : aucun script ne doit jamais y être exécuté.
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .phar .cgi .pl .py
+RemoveType .php .phtml .phar
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+# Seules les images sont servies
+<FilesMatch "(?i)\.(jpe?g|png|webp)$">
+    Require all granted
+</FilesMatch>
+<FilesMatch "(?i)^(?!.*\.(jpe?g|png|webp)$)">
+    Require all denied
+</FilesMatch>
+Header always set X-Content-Type-Options "nosniff"
