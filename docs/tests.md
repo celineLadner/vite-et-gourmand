@@ -147,6 +147,20 @@ Compte de test : Thomas (`thomas.martin@exemple.test`).
 | U13 | Mettre l'e-mail de Marie | « Cette adresse e-mail est déjà utilisée par un autre compte. » |
 | U14 | Changer le mot de passe avec un mot de passe actuel faux | « Le mot de passe actuel est incorrect. » |
 
+### Contact
+
+| N° | Action | Résultat attendu |
+|---|---|---|
+| CT1 | Menu « Contact » (non connecté) | Formulaire et coordonnées ; « Contact » signalé comme page en cours |
+| CT2 | « Envoyer le message » sans rien remplir | 3 erreurs sous les champs, focus sur l'adresse e-mail |
+| CT3 | Message de 10 caractères | « Votre message doit contenir au moins 20 caractères. » ; le compteur indique « 10 caractères saisis. » |
+| CT4 | Remplir correctement (message sur plusieurs lignes) et envoyer | « Merci, votre message a bien été envoyé… », formulaire vidé |
+| CT5 | Mailpit | E-mail « Contact : <titre> » adressé à `contact@vite-gourmand.test`, retours à la ligne conservés ; « Répondre » écrit au visiteur |
+| CT6 | phpMyAdmin, table `contact_messages` | Le message est enregistré |
+| CT7 | Envoyer d'autres messages dans l'heure | Le 6e message de l'heure est refusé : « Vous avez déjà envoyé plusieurs messages… » |
+| CT8 | Connecté en Marie : « Contact » | Adresse e-mail préremplie |
+| CT9 | Mobile (375 px) | Formulaire puis coordonnées, sans défilement horizontal |
+
 ### Espace employé
 
 Compte de test : Julie (`julie@vite-gourmand.test`).

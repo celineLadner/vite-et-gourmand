@@ -124,6 +124,16 @@ Avant de valider, le client doit cocher la case confirmant qu'il a lu les condit
 - Les nouvelles informations préremplissent les prochaines commandes. Les commandes déjà passées gardent les coordonnées d'origine.
 - Le changement de mot de passe exige le mot de passe actuel et respecte la même politique qu'à l'inscription. L'identifiant de session est renouvelé après le changement.
 
+## Contact
+
+- Le formulaire est accessible à tous, sans compte. Il demande l'**adresse e-mail** du visiteur, un **titre** (5 à 150 caractères) et un **message** (20 à 2 000 caractères, retours à la ligne conservés). Si le visiteur est connecté, son adresse e-mail est préremplie.
+- Le message est envoyé **par e-mail à l'entreprise** (adresse `CONTACT_EMAIL`). Le bouton « Répondre » de la messagerie écrit directement au visiteur. Le message est ensuite conservé en base (1 an, voir les mentions légales).
+- Si l'e-mail ne peut pas partir, rien n'est enregistré et le visiteur est invité à réessayer ou à appeler.
+- **Protection contre les abus** *(interprétation)* :
+  - 5 messages au plus par heure depuis une même adresse IP ;
+  - un champ piège, invisible pour les visiteurs, écarte les robots sans le leur signaler ;
+  - aucun accusé de réception n'est envoyé à l'adresse saisie : le formulaire ne peut pas servir à écrire à des inconnus.
+
 ## Espace employé
 
 Accessible aux employés et à l'administrateur (l'administrateur peut tout ce que peut un employé). « Mon espace » affiche les outils de gestion et le nombre de commandes à valider et d'avis à modérer.

@@ -279,9 +279,11 @@ CREATE TABLE contact_messages (
     email      VARCHAR(254) NOT NULL,
     title      VARCHAR(150) NOT NULL,
     message    TEXT         NOT NULL,
+    ip_address VARCHAR(45)  NULL,  -- limitation des envois répétés (anti-abus)
     created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    KEY idx_contact_date (created_at)
+    KEY idx_contact_date (created_at),
+    KEY idx_contact_ip (ip_address, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------

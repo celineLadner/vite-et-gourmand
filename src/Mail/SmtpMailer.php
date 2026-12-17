@@ -65,6 +65,9 @@ final class SmtpMailer implements Mailer
 
             $mail->setFrom($this->fromAddress, $this->fromName);
             $mail->addAddress($message->toAddress, $message->toName);
+            if ($message->replyTo !== null) {
+                $mail->addReplyTo($message->replyTo);
+            }
             $mail->Subject = $message->subject;
             $mail->isHTML(true);
             $mail->Body = $message->html;

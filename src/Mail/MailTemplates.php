@@ -211,6 +211,28 @@ final class MailTemplates
         );
     }
 
+    /**
+     * Message envoyé depuis le formulaire de contact, adressé à l'entreprise.
+     * « Répondre » écrit directement au visiteur (adresse de réponse).
+     */
+    public function contactMessage(string $companyEmail, string $visitorEmail, string $title, string $body): Message
+    {
+        $replyUrl = 'mailto:' . $visitorEmail . '?subject=' . rawurlencode('Re : ' . $title);
+
+        return $this->message(
+            ['email' => $companyEmail, 'firstName' => 'Vite & Gourmand', 'lastName' => ''],
+            'Contact : ' . $title,
+            [
+                'Nouveau message reçu depuis le formulaire de contact du site.',
+                $body,
+            ],
+            ['label' => 'Répondre', 'url' => $replyUrl],
+            ['Pensez à répondre sous 48 heures.'],
+            [['Adresse e-mail', $visitorEmail], ['Titre', $title]],
+            $visitorEmail,
+        );
+    }
+
     private function url(string $path): string
     {
         return rtrim($this->appUrl, '/') . '/#' . $path;
@@ -222,13 +244,14 @@ final class MailTemplates
      * @param array{label: string, url: string} $button
      * @param list<string> $footer
      * @param list<array{string, string}> $details tableau récapitulatif facultatif (libellé, valeur)
+     * @param string|null $replyTo adresse de réponse (sinon : l'adresse d'expédition du site)
      */
-    private function message(array $user, string $subject, array $paragraphs, array $button, array $footer, array $details = []): Message
+    private function message(array $user, string $subject, array $paragraphs, array $button, array $footer, array $details = [], ?string $replyTo = null): Message
     {
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         $htmlParagraphs = implode('', array_map(
-            static fn (string $paragraph): string => '<p style="margin:0 0 16px">' . $e($paragraph) . '</p>',
+            static fn (string $paragraph): string => '<p style="margin:0 0 16px">' . nl2br($e($paragraph), false) . '</p>',
             $paragraphs
         ));
         $htmlFooter = implode('<br>', array_map($e, $footer));
@@ -268,6 +291,13 @@ final class MailTemplates
             implode("\n", $footer),
         ]));
 
-        return new Message($user['email'], $user['firstName'] . ' ' . $user['lastName'], $subject, $html, $text . "\n\n" . self::DEMO_NOTICE);
+        return new Message(
+            $user['email'],
+            trim($user['firstName'] . ' ' . $user['lastName']),
+            $subject,
+            $html,
+            $text . "\n\n" . self::DEMO_NOTICE,
+            $replyTo,
+        );
     }
 }

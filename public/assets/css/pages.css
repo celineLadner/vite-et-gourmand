@@ -1560,3 +1560,46 @@
 .stats-sync .field-help {
   max-width: 640px;
 }
+
+/* ---- Contact ---- */
+.contact-layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .contact-layout {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+.contact-layout h2 {
+  font-size: 1.6rem;
+}
+
+.contact-details {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.contact-label {
+  display: block;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Champ piège pour les robots : hors de l'écran, ignoré par les lecteurs d'écran et le clavier */
+.contact-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
