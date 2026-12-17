@@ -51,12 +51,19 @@ const STAFF_TOOLS = [
   { href: "#/gestion/horaires", title: "Horaires", text: "Modifier les horaires d'ouverture affichés sur le site." },
 ];
 
-function renderStaffTools() {
+/** Outils réservés à l'administrateur (en plus de ceux de l'employé). */
+const ADMIN_TOOLS = [
+  { href: "#/administration/statistiques", title: "Statistiques", text: "Commandes et chiffre d'affaires par menu, par période." },
+  { href: "#/administration/employes", title: "Comptes employés", text: "Créer, désactiver ou réactiver les comptes des employés." },
+];
+
+function renderStaffTools(isAdmin) {
+  const tools = isAdmin ? [...ADMIN_TOOLS, ...STAFF_TOOLS] : STAFF_TOOLS;
   return `
     <section class="account-orders" aria-labelledby="tools-title">
       <h2 id="tools-title">Espace de gestion</h2>
       <ul class="staff-tools">
-        ${STAFF_TOOLS.map((tool) => `
+        ${tools.map((tool) => `
           <li class="order-card staff-tool">
             <div class="order-card-header">
               <h3><a href="${tool.href}">${tool.title}</a></h3>
@@ -109,7 +116,7 @@ export const accountPage = {
                </div>
                <div id="orders-list">${renderStatus("Chargement de vos commandes…")}</div>
              </section>`
-          : renderStaffTools()}
+          : renderStaffTools(user.role === "admin")}
         <div class="account-side">${renderProfileCard(user)}</div>
       </section>`;
   },

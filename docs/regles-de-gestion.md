@@ -187,3 +187,24 @@ Accessible aux employés et à l'administrateur (l'administrateur peut tout ce q
 - L'employé **valide** un avis pour le publier sur la page d'accueil, ou le **refuse**.
 - Une décision peut être revue : un avis publié peut être retiré du site.
 - L'équipe voit le nom complet du client et la commande concernée ; sur le site, seuls le prénom et l'initiale du nom sont publiés.
+
+## Espace administrateur
+
+Réservé à l'administrateur (José). Il dispose aussi de tous les outils de l'espace employé.
+
+### Comptes employés
+
+- L'administrateur crée un compte employé avec le nom, le prénom, l'**adresse e-mail (identifiant)** et un **mot de passe**, qui respecte la même politique qu'à l'inscription.
+- L'employé reçoit un e-mail l'informant de la création de son compte, **sans le mot de passe** : l'administrateur le lui communique de vive voix.
+- Le rôle « employé » est imposé par le serveur : **aucun compte administrateur ne peut être créé depuis l'application**.
+- Un compte peut être **désactivé** (départ de l'employé) : il ne peut plus se connecter, ses demandes de réinitialisation de mot de passe en cours sont supprimées, et s'il était connecté son accès est coupé à la requête suivante. Le compte n'est pas supprimé : son nom reste dans l'historique des commandes. Il peut être réactivé.
+
+### Statistiques
+
+- Les données viennent de la **base NoSQL (MongoDB)**. Chaque création, modification, changement de statut ou annulation de commande y est recopié par le service de statistiques. MariaDB reste la référence : si la base MongoDB est vide, elle est remplie automatiquement à l'ouverture de la page ; le bouton « Resynchroniser » en refait une copie complète.
+- Seuls les éléments utiles aux statistiques sont recopiés (menu, statut, nombre de personnes, montants, date) : **aucune donnée personnelle** du client.
+- **Graphique** : nombre de commandes par menu, comparées sous forme de barres, avec un tableau détaillé.
+- **Chiffre d'affaires par menu** = prix du menu après remise, **hors frais de livraison** *(interprétation)* ; les frais de livraison et le total encaissé sont affichés à part.
+- Les commandes **annulées** ne sont comptées ni dans le nombre de commandes ni dans le chiffre d'affaires ; leur nombre est indiqué à part.
+- **Filtres** : par menu et par période (depuis le début, 30 derniers jours, année en cours, année dernière ou dates choisies). La période porte sur la **date de la commande** *(interprétation)*. La date de fin ne peut pas précéder la date de début.
+- Si le service de statistiques est indisponible, la page l'indique ; les commandes continuent de fonctionner et seront recopiées lors de la prochaine resynchronisation.

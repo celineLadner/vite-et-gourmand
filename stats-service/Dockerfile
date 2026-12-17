@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-COPY server.js ./
+COPY server.js stats.js ./
 
 # Exécution avec l'utilisateur non privilégié fourni par l'image
 USER node
