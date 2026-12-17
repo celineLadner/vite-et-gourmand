@@ -26,7 +26,8 @@ final class Session
         session_set_cookie_params([
             'lifetime' => 0,
             'path' => '/',
-            'secure' => Request::isHttps(),
+            // Cookie réservé au HTTPS dès que le site est publié en HTTPS (même derrière le proxy de l'hébergeur)
+            'secure' => Request::isHttps() || str_starts_with((string) Env::get('APP_URL', ''), 'https://'),
             'httponly' => true,    // illisible par JavaScript (limite l'impact d'une faille XSS)
             'samesite' => 'Lax',   // non envoyé par les requêtes d'un autre site
         ]);
