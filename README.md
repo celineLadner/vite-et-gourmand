@@ -21,7 +21,7 @@ Projet réalisé dans le cadre de l'ECF du titre professionnel **Développeur We
 
 ## Site en ligne
 
-Le site est déployé sur alwaysdata : l'adresse sera indiquée ici après la mise en ligne. La procédure complète (MongoDB Atlas, base, service de statistiques, HTTPS, mises à jour) est décrite dans [docs/deploiement.md](docs/deploiement.md).
+Le site est en ligne à l'adresse **https://vitegourmand-ladner.alwaysdata.net** (hébergement alwaysdata, statistiques sur MongoDB Atlas). La procédure complète (MongoDB Atlas, base, service de statistiques, HTTPS, mises à jour) est décrite dans [docs/deploiement.md](docs/deploiement.md).
 
 En production, le mot de passe de l'administrateur n'est pas celui indiqué ci-dessous : il est communiqué séparément aux correcteurs.
 
