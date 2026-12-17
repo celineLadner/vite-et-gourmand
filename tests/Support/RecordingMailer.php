@@ -14,8 +14,14 @@ final class RecordingMailer implements Mailer
     /** @var list<Message> */
     public array $sent = [];
 
+    /** Simule un serveur SMTP indisponible. */
+    public bool $fail = false;
+
     public function send(Message $message): void
     {
+        if ($this->fail) {
+            throw new \RuntimeException('Serveur SMTP indisponible (test).');
+        }
         $this->sent[] = $message;
     }
 }
